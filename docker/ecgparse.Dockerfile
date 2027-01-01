@@ -6,12 +6,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
 RUN curl --fail --silent --show-error https://nodejs.org/dist/v22.22.2/node-v22.22.2-linux-x64.tar.xz -o /tmp/node.tar.xz \
     && echo '88fd1ce767091fd8d4a99fdb2356e98c819f93f3b1f8663853a2dee9b438068a  /tmp/node.tar.xz' | sha256sum -c - \
     && tar -xf /tmp/node.tar.xz -C /usr/local --strip-components=1 && rm /tmp/node.tar.xz
-COPY dist/ecgparse-0.8.0-py3-none-any.whl /tmp/ecgparse.whl
-COPY dist/ecgparse-0.8.0.tgz /tmp/ecgparse.tgz
-RUN mv /tmp/ecgparse.whl /tmp/ecgparse-0.8.0-py3-none-any.whl \
-    && python -m pip install --no-index --no-deps /tmp/ecgparse-0.8.0-py3-none-any.whl \
+COPY dist/ecgparse-1.0.0-py3-none-any.whl /tmp/ecgparse.whl
+COPY dist/ecgparse-1.0.0.tgz /tmp/ecgparse.tgz
+RUN mv /tmp/ecgparse.whl /tmp/ecgparse-1.0.0-py3-none-any.whl \
+    && python -m pip install --no-index --no-deps /tmp/ecgparse-1.0.0-py3-none-any.whl \
     && npm install --prefix /opt/ecgparse --ignore-scripts --no-audit --no-fund /tmp/ecgparse.tgz \
-    && rm /tmp/ecgparse-0.8.0-py3-none-any.whl /tmp/ecgparse.tgz \
+    && rm /tmp/ecgparse-1.0.0-py3-none-any.whl /tmp/ecgparse.tgz \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin ecgparse \
     && mkdir /runtime /work && chown ecgparse:ecgparse /runtime /work && chmod 700 /runtime /work
 # Setup's atomic staging directory and lock are siblings of the runtime itself.

@@ -42,6 +42,7 @@ from ecg_pipeline.cleanroom.models import (
     _TransformerBlock1D,
     _fixed_black_k_2ch,
     _odd_pool_k,
+    _persistent_strong_grid_mask,
     _sym_box_ncc_1d_x,
     _sym_box_ncc_1d_y,
     _sym_div_ncc_1d_x,
@@ -198,8 +199,10 @@ def _extract_phased_quad_v9(
     k_bg_x = _odd_pool_k(33, w)
     bg = F.avg_pool2d(lum, kernel_size=(k_bg_y, k_bg_x), stride=1, padding=(k_bg_y // 2, k_bg_x // 2))
     dark = (bg - lum).clamp_min(0.0)
-    # 0.34 * bg preserves dark-gray monochrome 5-mm grids while cleanly masking black ECG traces
-    ink_raw = ((dark > torch.maximum(0.34 * bg, torch.full_like(bg, 46.0 / 255.0))) & (chroma < 0.14)).float()
+    # 0.34 * bg preserves dark-gray monochrome 5-mm grids while cleanly masking black ECG traces;
+    # exclude persistent crop-spanning solid-black 5-mm gridlines (~sg) so they are never erased as ECG ink!
+    sg = _persistent_strong_grid_mask(dark)
+    ink_raw = ((dark > torch.maximum(0.34 * bg, torch.full_like(bg, 46.0 / 255.0))) & (chroma < 0.14) & (~sg)).float()
     ky_d, kx_d = _odd_pool_k(5, h), _odd_pool_k(11, w)
     ink_dil = F.max_pool2d(ink_raw, kernel_size=(ky_d, kx_d), stride=1, padding=(ky_d // 2, kx_d // 2))
     w_clean = (1.0 - ink_dil).clamp(0.0, 1.0)

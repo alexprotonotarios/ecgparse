@@ -112,6 +112,7 @@ ort.disable_telemetry_events()
 import torch, cv2, numpy, scipy, pandas, rapidocr
 sys.path.insert(0, sys.argv[2])
 from ecg_pipeline.cleanroom.grid_rectifier_v5 import ECGParseGridRectifierV5
+from ecg_pipeline.cleanroom.grid_rectifier_v6 import ECGParseGridRectifierV6
 from ecg_pipeline.cleanroom.grid_aligner_v10 import ECGParseGridAlignerV10
 from ecg_pipeline.cleanroom.gridformer_v7 import ECGParseGridFormerV7
 from ecg_pipeline.cleanroom.pipeline import ECGParseCleanRoomDigitizer

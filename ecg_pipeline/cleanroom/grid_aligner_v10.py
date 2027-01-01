@@ -36,6 +36,7 @@ import torch.nn.functional as F
 
 from ecg_pipeline.cleanroom.grid_aligner_v9 import (
     ECGParseGridAlignerV9,
+    _extract_phase_from_ref5,
     _extract_phased_quad_v9,
     _weighted_legendre3,
 )
@@ -46,6 +47,8 @@ from ecg_pipeline.cleanroom.models import (
     _ConvGnSiLU,
     _TransformerBlock1D,
     _fixed_black_k_2ch,
+    _odd_pool_k,
+    _persistent_strong_grid_mask,
     _sym_box_ncc_1d_x,
     _sym_box_ncc_1d_y,
     _sym_div_ncc_1d_x,
@@ -158,6 +161,113 @@ def build_aligner_v10_input(
     )
 
 
+def _extract_phased_achrom_quad_v10(
+    rgb: torch.Tensor,
+    ref5: torch.Tensor,
+    has_grid: torch.Tensor,
+    span_x_mm: float,
+    span_y_mm: float,
+    out_hw: tuple[int, int],
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Full-page color-unmixed achromatic `1-mm` thermal quadrature + exact `1.0`-cycle `5-mm` quadrature (Cycle 35 V12).
+
+    At V10's anisotropic physical scale (`3.2 px/mm` Y x `20.0 px/mm` X):
+      - Isolates achromatic gray `1-mm` thermal dots (`bg_v - max(R,G,B)`, suppressed on chromatic lines by
+        `exp(-18 * relu(chroma - bg_c))`, `ink_thr = 70/255`, anisotropic `(3, 7)` ink dilation).
+      - Pools vertically across the ENTIRE `160 mm` page height (`q1x_a_fp`, `(63, 15)` = `157.5 x 3.0 mm`)
+        for 4x higher SNR than single-row crops with zero tall-QRS occlusion.
+      - Adds exact `1.0`-cycle (`5.0 mm`, `kx = 25`) `5-mm` horizontal quadrature (`q5x_ex`, fixing V9's half-cycle
+        `kx = 13` aliasing bug without disturbing pretrained `q2` weights at Step 0).
+    Strictly horizontal-flip equivariant and exact zero when `has_grid == 0`.
+    Returns `(quad_9ch at out_hw, ach_1ch at full input res)`.
+    """
+    _, _, h, w = rgb.shape
+    oh, ow = out_hw
+    dev = rgb.device
+    rf = rgb.float()
+    r, g, bl = rf[:, 0:1], rf[:, 1:2], rf[:, 2:3]
+    val = torch.maximum(torch.maximum(r, g), bl)
+    min_c = torch.minimum(torch.minimum(r, g), bl)
+    chroma = val - min_c
+    lum = 0.299 * r + 0.587 * g + 0.114 * bl
+
+    k_bg_y = _odd_pool_k(15, h)
+    k_bg_x = _odd_pool_k(41, w)  # exact 2.0 cycles of 1-mm horizontally @ 20 px/mm!
+    bg_v = F.avg_pool2d(val, kernel_size=(k_bg_y, k_bg_x), stride=1, padding=(k_bg_y // 2, k_bg_x // 2), count_include_pad=False)
+    bg_c = F.avg_pool2d(chroma, kernel_size=(k_bg_y, k_bg_x), stride=1, padding=(k_bg_y // 2, k_bg_x // 2), count_include_pad=False)
+    bg_l = F.avg_pool2d(lum, kernel_size=(k_bg_y, k_bg_x), stride=1, padding=(k_bg_y // 2, k_bg_x // 2), count_include_pad=False)
+    dark_l = (bg_l - lum).clamp_min(0.0)
+    sg = _persistent_strong_grid_mask(dark_l)
+
+    ink_raw = ((((bg_v - val) > (70.0 / 255.0)) | (min_c < 0.35 * bg_v)) & (~sg)).float()
+    ky_d, kx_d = _odd_pool_k(3, h), _odd_pool_k(7, w)
+    ink_dil = F.max_pool2d(ink_raw, kernel_size=(ky_d, kx_d), stride=1, padding=(ky_d // 2, kx_d // 2))
+    w_clean = (1.0 - ink_dil).clamp(0.0, 1.0)
+    w_ach = w_clean * torch.exp(-18.0 * (chroma - bg_c).clamp_min(0.0))
+    ach = (bg_v - val).clamp(-30.0 / 255.0, 30.0 / 255.0) * w_ach
+    grid_sig = (dark_l + 0.75 * chroma) * w_clean
+
+    ph_x, _ = _extract_phase_from_ref5(ref5, span_x_mm, span_y_mm)
+    x_mm = ((torch.arange(w, device=dev, dtype=torch.float32) + 0.5) * (float(span_x_mm) / float(w))).view(1, 1, 1, w) - ph_x
+
+    py_pool = max(1, h // oh)
+    px_pool = max(1, w // ow)
+
+    def _pool(t: torch.Tensor) -> torch.Tensor:
+        if t.shape[-2] == oh * py_pool and t.shape[-1] == ow * px_pool:
+            return F.avg_pool2d(t, kernel_size=(py_pool, px_pool), stride=(py_pool, px_pool))
+        return F.interpolate(t, size=(oh, ow), mode="bilinear", align_corners=False)
+
+    w_ao = _pool(w_ach)
+    s_ao = _pool(ach)
+    w_co = _pool(w_clean)
+    s_go = _pool(grid_sig)
+    eps = 1e-4
+
+    def _axis_quad(
+        sig_full: torch.Tensor,
+        w_full: torch.Tensor,
+        s_o: torch.Tensor,
+        w_o: torch.Tensor,
+        period_mm: float,
+        win_o: tuple[int, int],
+        conf_half: float,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        ky = _odd_pool_k(win_o[0], oh)
+        kx = _odd_pool_k(win_o[1], ow)
+        py, px = ky // 2, kx // 2
+        ang = (2.0 * math.pi / float(period_mm)) * x_mm
+        c_ref = torch.cos(ang)
+        s_ref = torch.sin(ang)
+        sc = _pool(sig_full * c_ref)
+        ss = _pool(sig_full * s_ref)
+        wc = _pool(w_full * c_ref)
+        ws = _pool(w_full * s_ref)
+        w_sum = F.avg_pool2d(w_o, kernel_size=(ky, kx), stride=1, padding=(py, px)).clamp_min(eps)
+        s_mean = F.avg_pool2d(s_o, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        re = F.avg_pool2d(sc, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum - s_mean * (
+            F.avg_pool2d(wc, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        )
+        im = F.avg_pool2d(ss, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum - s_mean * (
+            F.avg_pool2d(ws, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        )
+        mag = torch.sqrt((re * re + im * im).clamp_min(1e-12))
+        conf = (mag / (mag + float(conf_half))).clamp(0.0, 1.0) * (w_sum / (w_sum + 0.08)).clamp(0.0, 1.0)
+        phase = (torch.atan2(im, re + 1e-8) / math.pi) * conf
+        return phase, conf
+
+    # Multi-scale achromatic 1-mm quadrature (local -> tall-QRS-immune -> full-page 4-row pooled!)
+    q1x_s, a1x_s = _axis_quad(ach, w_ach, s_ao, w_ao, 1.0, (7, 9), conf_half=0.0018)
+    q1x_t, a1x_t = _axis_quad(ach, w_ach, s_ao, w_ao, 1.0, (25, 11), conf_half=0.0010)
+    q1x_fp, a1x_fp = _axis_quad(ach, w_ach, s_ao, w_ao, 1.0, (63, 15), conf_half=0.0006)
+    # Exact 1.0-cycle (5.0 mm = 25 cols @ 0.20 mm/col) 5-mm quadrature fixing V9's half-cycle kx=13!
+    q5x_ex, a5x_ex = _axis_quad(grid_sig, w_clean, s_go, w_co, 5.0, (25, 25), conf_half=0.0025)
+
+    hg = has_grid.float()
+    quad_9 = torch.cat([q1x_s, q1x_t, q1x_fp, q5x_ex, a1x_s, a1x_t, a1x_fp, a5x_ex, w_ao], dim=1) * hg
+    return quad_9, ach * hg
+
+
 class ECGParseGridAlignerV10(ECGParseGridAlignerV9):
     """Full-Page Multi-Row Joint Native `20.0 px/mm` Dual-Pass Grid+Divider Aligner (100% MIT, 0 BN).
 
@@ -187,6 +297,7 @@ class ECGParseGridAlignerV10(ECGParseGridAlignerV9):
         max_dy_mm: float = 1.55,
         p1_res_2d_amp_mm: float = 0.50,
         p2_res_2d_amp_mm: float = 0.50,
+        use_achrom_thermal: bool = False,
     ) -> None:
         super().__init__(
             span_x_mm=span_x_mm,
@@ -206,6 +317,7 @@ class ECGParseGridAlignerV10(ECGParseGridAlignerV9):
         )
         self.p1_res_2d_amp_mm = float(p1_res_2d_amp_mm)
         self.p2_res_2d_amp_mm = float(p2_res_2d_amp_mm)
+        self.use_achrom_thermal = bool(use_achrom_thermal)
 
         # Pass-1 zero-mean-in-Y 2D residual (zero-initialized -> exact V9b behavior at Step 0!)
         self.p1_ctx_proj = nn.Conv1d(160, 48, kernel_size=1, bias=False)
@@ -225,6 +337,18 @@ class ECGParseGridAlignerV10(ECGParseGridAlignerV9):
         self.p2_vtf_proj = nn.Conv2d(96, 96, kernel_size=1, bias=False)
         nn.init.zeros_(self.p2_vtf_proj.weight)
         self.p2_vtf_gate = nn.Parameter(torch.zeros(1, 96, 1, 1))
+
+        if self.use_achrom_thermal:
+            # Cycle 35 V12: Zero-initialized full-page color-unmixed achromatic 1-mm + exact-cycle 5-mm branch!
+            # 9-ch phased quad + (2*rx_f + 1)-ch full-page 1-mm achromatic NCC -> bit-exact Step-0 warm-start from V10.1!
+            ach_in_ch = 9 + (2 * self.rx_f + 1)
+            self.p2_achrom_proj = nn.Sequential(
+                _ConvGnSiLU(ach_in_ch, 48, k=1, s=1, p=0, groups=8),
+                _ConvGnSiLU(48, 64, k=3, s=1, p=1, groups=8),
+                nn.Conv2d(64, 96, kernel_size=1),
+            )
+            nn.init.zeros_(self.p2_achrom_proj[-1].weight)
+            nn.init.zeros_(self.p2_achrom_proj[-1].bias)
 
     def load_from_v9b(self, ckpt_path: str | Path) -> tuple[list[str], list[str]]:
         """Warm-start all shared `ECGParseGridAlignerV9` layers from a frozen `0%-D0` V9b checkpoint."""
@@ -292,6 +416,13 @@ class ECGParseGridAlignerV10(ECGParseGridAlignerV9):
                 dim=1,
             )
         ) * hg_d
+
+        if self.use_achrom_thermal:
+            with torch.no_grad():
+                q2_ach, ach_full = _extract_phased_achrom_quad_v10(rgb_al, ref5, has_grid, span_x_mm, span_y_mm, (oh, ow))
+                ach_x1 = F.avg_pool2d(ach_full, kernel_size=(2, 1), stride=(2, 1)) if h_in >= oh * 4 else ach_full
+                cx1_ach = _sym_box_ncc_1d_x(zsc(r1_x1.mean(dim=2, keepdim=True)), zsc(ach_x1), self.rx_f, (ph_p, pw_p), (9, 5))
+            f2 = (f2 + self.p2_achrom_proj(torch.cat([_fit(q2_ach), _fit(cx1_ach)], dim=1).to(dtype))) * hg_d
 
         # Multi-row vertical Axial attention across stacked rows (zero-init residual gate -> flip-equivariant!)
         v_in = self.p2_vtf_down(f2)  # (B, 96, hv, wv)
@@ -562,6 +693,7 @@ def save_aligner_v10_fp16(
         "maxDyMm": float(model.max_dy_mm),
         "p1Res2dAmpMm": float(model.p1_res_2d_amp_mm),
         "p2Res2dAmpMm": float(model.p2_res_2d_amp_mm),
+        "useAchromThermal": bool(model.use_achrom_thermal),
         "provenance": "100% 0%-D0 MIT (open-ecg-bank-v2 + synth-assets-v2 + rectified-ccby-grid-v2; warm-started from frozen 0%-D0 V9b)",
         "meta": meta or {},
         "state_dict": sd_fp16,

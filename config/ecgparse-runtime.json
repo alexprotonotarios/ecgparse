@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
-  "runtimeId": "ecgparse-0.8.0-mit",
+  "runtimeId": "ecgparse-1.0.0-mit",
   "node": "22.22.2",
   "python": "3.12.9",
   "cleanroomModels": [
     {
-      "path": "cleanroom/v3/grid-rectifier-v5-zerod0/ecgparse-grid-rectifier-v5-fp16.pt",
-      "bytes": 119216546,
-      "sha256": "ceb036828bf6a8499b409a0fe289b4c81e28bec2f268e31041a0b20e36b3b180",
-      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v0.8.0/ecgparse-grid-rectifier-v5-fp16.pt",
+      "path": "cleanroom/v3/grid-rectifier-v6-zerod0/ecgparse-grid-rectifier-v6-fp16.pt",
+      "bytes": 208734245,
+      "sha256": "4a5393c6db8f00e3d6e509841b19d88d313eade819a2fa1548d9b74dfa177c1b",
+      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v1.0.0/ecgparse-grid-rectifier-v6-fp16.pt",
       "license": "MIT"
     },
     {
       "path": "cleanroom/v3/grid-aligner-v101-adfcliff-zerod0/ecgparse-grid-aligner-v101-fp16.pt",
       "bytes": 10559383,
       "sha256": "a7e8ca1c4c97424f6a789a35de96e79bb71c4afb669e57724427b54f6e99949d",
-      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v0.8.0/ecgparse-grid-aligner-v101-fp16.pt",
+      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v1.0.0/ecgparse-grid-aligner-v101-fp16.pt",
       "license": "MIT"
     },
     {
-      "path": "cleanroom/v3/lead-decoder-gridformer-v72-convnext-base-zerod0/ecgparse-gridformer-v72-convnext-base-fp16.pt",
-      "bytes": 214930610,
-      "sha256": "1e7590f9503b2330780b09341510ec483985e0d891bee6badf2f513aef7ca09a",
-      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v0.8.0/ecgparse-gridformer-v72-convnext-base-fp16.pt",
+      "path": "cleanroom/v3/lead-decoder-gridformer-v74-convnext-base-zerod0/ecgparse-gridformer-v74-convnext-base-fp16.pt",
+      "bytes": 214929827,
+      "sha256": "3e80e0376f2be9f090b43a11ddb460a382d3c8c6f81cd9a35f3ed99b4f709a73",
+      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v1.0.0/ecgparse-gridformer-v74-convnext-base-fp16.pt",
       "license": "MIT"
     }
   ],
   "optionalModels": [
     {
       "quality": "flagship",
-      "path": "cleanroom/v3/lead-decoder-gridformer-v72-swinv2-base-zerod0/ecgparse-gridformer-v72-swinv2-base-fp16.pt",
-      "bytes": 214451299,
-      "sha256": "6045acb8e38bf307de5c802aae0c56e07e75c32d11ec09baece894b79b5c6804",
-      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v0.8.0/ecgparse-gridformer-v72-swinv2-base-fp16.pt",
+      "path": "cleanroom/v3/lead-decoder-gridformer-v74-swinv2-base-zerod0/ecgparse-gridformer-v74-swinv2-base-fp16.pt",
+      "bytes": 214450411,
+      "sha256": "ef46a38554f43b817c44e5144eb1f7cbad86ae7d37d0fe8fd0c1971fa39cdcaa",
+      "url": "https://github.com/alexprotonotarios/ecgparse/releases/download/v1.0.0/ecgparse-gridformer-v74-swinv2-base-fp16.pt",
       "license": "MIT"
     }
   ],

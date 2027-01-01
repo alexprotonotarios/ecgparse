@@ -147,15 +147,12 @@ from ecg_pipeline.universal_layout import (
 
 DEFAULT_CLEANROOM_WEIGHTS_DIR = Path("/Volumes/SeagatePort/alex/ECGParse-CleanRoom-v1")
 
-PUBLIC_MIT_V07_RECTIFIER_CANDIDATES: tuple[str, ...] = (
-    "v3/grid-rectifier-v5-zerod0/ecgparse-grid-rectifier-v5-fp16.pt",
-    "v3/grid-rectifier-v5-zerod0/ecgparse-grid-rectifier-v5-best-fp16.pt",
-    "ecgparse-grid-rectifier-v5-fp16.pt",
-    "v3/grid-rectifier-v5-zerod0/waveparse-grid-rectifier-v5-fp16.pt",
-    "v3/grid-rectifier-v5-zerod0/waveparse-grid-rectifier-v5-best-fp16.pt",
-    "waveparse-grid-rectifier-v5-fp16.pt",
+PUBLIC_MIT_V10_RECTIFIER_CANDIDATES: tuple[str, ...] = (
+    "v3/grid-rectifier-v6-zerod0/ecgparse-grid-rectifier-v6-fp16.pt",
+    "v3/grid-rectifier-v6-zerod0/ecgparse-grid-rectifier-v6-best-fp16.pt",
+    "ecgparse-grid-rectifier-v6-fp16.pt",
 )
-PUBLIC_MIT_V07_ALIGNER_CANDIDATES: tuple[str, ...] = (
+PUBLIC_MIT_V10_ALIGNER_CANDIDATES: tuple[str, ...] = (
     "v3/grid-aligner-v101-adfcliff-zerod0/ecgparse-grid-aligner-v101-fp16.pt",
     "v3/grid-aligner-v101-adfcliff-zerod0/ecgparse-grid-aligner-v10-best-fp16.pt",
     "ecgparse-grid-aligner-v101-fp16.pt",
@@ -163,32 +160,33 @@ PUBLIC_MIT_V07_ALIGNER_CANDIDATES: tuple[str, ...] = (
     "v3/grid-aligner-v101-adfcliff-zerod0/waveparse-grid-aligner-v10-best-fp16.pt",
     "waveparse-grid-aligner-v101-fp16.pt",
 )
-PUBLIC_MIT_V07_DECODER_CANDIDATES: tuple[str, ...] = (
-    "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/ecgparse-gridformer-v72-convnext-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/ecgparse-gridformer-v7-convnext-base-best-fp16.pt",
-    "ecgparse-gridformer-v72-convnext-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/waveparse-gridformer-v72-convnext-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/waveparse-gridformer-v7-convnext-base-best-fp16.pt",
-    "waveparse-gridformer-v72-convnext-base-fp16.pt",
+PUBLIC_MIT_V10_DECODER_CANDIDATES: tuple[str, ...] = (
+    "v3/lead-decoder-gridformer-v74-convnext-base-zerod0/ecgparse-gridformer-v74-convnext-base-fp16.pt",
+    "v3/lead-decoder-gridformer-v74-convnext-base-zerod0/ecgparse-gridformer-v7-convnext-base-best-fp16.pt",
+    "ecgparse-gridformer-v74-convnext-base-fp16.pt",
 )
-PUBLIC_MIT_V07_SECONDARY_DECODER_CANDIDATES: tuple[str, ...] = (
-    "v3/lead-decoder-gridformer-v72-swinv2-base-zerod0/ecgparse-gridformer-v72-swinv2-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-swinv2-base-zerod0/ecgparse-gridformer-v7-swin-v2-b-best-fp16.pt",
-    "ecgparse-gridformer-v72-swinv2-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-swinv2-base-zerod0/waveparse-gridformer-v72-swinv2-base-fp16.pt",
-    "v3/lead-decoder-gridformer-v72-swinv2-base-zerod0/waveparse-gridformer-v7-swin-v2-b-best-fp16.pt",
-    "waveparse-gridformer-v72-swinv2-base-fp16.pt",
+PUBLIC_MIT_V10_SECONDARY_DECODER_CANDIDATES: tuple[str, ...] = (
+    "v3/lead-decoder-gridformer-v74-swinv2-base-zerod0/ecgparse-gridformer-v74-swinv2-base-fp16.pt",
+    "v3/lead-decoder-gridformer-v74-swinv2-base-zerod0/ecgparse-gridformer-v7-swin-v2-b-best-fp16.pt",
+    "ecgparse-gridformer-v74-swinv2-base-fp16.pt",
 )
-PUBLIC_MIT_V07_BILAT_DX_MM = 2.8
-PUBLIC_MIT_V07_BILAT_RANGE_MM = 0.08
+PUBLIC_MIT_V10_BILAT_DX_MM = 2.8
+PUBLIC_MIT_V10_BILAT_RANGE_MM = 0.08
 
 # Backward-compatible aliases pointing to the active pure-MIT preset
-PUBLIC_MIT_V06_RECTIFIER_CANDIDATES = PUBLIC_MIT_V07_RECTIFIER_CANDIDATES
-PUBLIC_MIT_V06_ALIGNER_CANDIDATES = PUBLIC_MIT_V07_ALIGNER_CANDIDATES
-PUBLIC_MIT_V06_DECODER_CANDIDATES = PUBLIC_MIT_V07_DECODER_CANDIDATES
-PUBLIC_MIT_V06_SECONDARY_DECODER_CANDIDATES = PUBLIC_MIT_V07_SECONDARY_DECODER_CANDIDATES
-PUBLIC_MIT_V06_BILAT_DX_MM = PUBLIC_MIT_V07_BILAT_DX_MM
-PUBLIC_MIT_V06_BILAT_RANGE_MM = PUBLIC_MIT_V07_BILAT_RANGE_MM
+PUBLIC_MIT_V07_RECTIFIER_CANDIDATES = PUBLIC_MIT_V10_RECTIFIER_CANDIDATES
+PUBLIC_MIT_V07_ALIGNER_CANDIDATES = PUBLIC_MIT_V10_ALIGNER_CANDIDATES
+PUBLIC_MIT_V07_DECODER_CANDIDATES = PUBLIC_MIT_V10_DECODER_CANDIDATES
+PUBLIC_MIT_V07_SECONDARY_DECODER_CANDIDATES = PUBLIC_MIT_V10_SECONDARY_DECODER_CANDIDATES
+PUBLIC_MIT_V07_BILAT_DX_MM = PUBLIC_MIT_V10_BILAT_DX_MM
+PUBLIC_MIT_V07_BILAT_RANGE_MM = PUBLIC_MIT_V10_BILAT_RANGE_MM
+
+PUBLIC_MIT_V06_RECTIFIER_CANDIDATES = PUBLIC_MIT_V10_RECTIFIER_CANDIDATES
+PUBLIC_MIT_V06_ALIGNER_CANDIDATES = PUBLIC_MIT_V10_ALIGNER_CANDIDATES
+PUBLIC_MIT_V06_DECODER_CANDIDATES = PUBLIC_MIT_V10_DECODER_CANDIDATES
+PUBLIC_MIT_V06_SECONDARY_DECODER_CANDIDATES = PUBLIC_MIT_V10_SECONDARY_DECODER_CANDIDATES
+PUBLIC_MIT_V06_BILAT_DX_MM = PUBLIC_MIT_V10_BILAT_DX_MM
+PUBLIC_MIT_V06_BILAT_RANGE_MM = PUBLIC_MIT_V10_BILAT_RANGE_MM
 
 
 def _normalize_ckpt_arch(raw_arch: Any) -> str:
@@ -223,19 +221,19 @@ def _load_cleanroom_checkpoint(weight_path: Path) -> Any:
 
 
 def resolve_public_mit_weights(quality: str = "fast") -> dict[str, Path | None]:
-    """Resolve the v0.8.0 pure-MIT (0%-D0) hybrid model stack ('fast' solo or 'flagship' 2-backbone)."""
+    """Resolve the v1.0.0 pure-MIT (0%-D0) hybrid model stack ('fast' solo or 'flagship' 2-backbone)."""
     if quality not in ("fast", "flagship"):
         raise ValueError(f"Unsupported quality preset {quality!r}; expected 'fast' or 'flagship'.")
-    rect = resolve_cleanroom_weight(PUBLIC_MIT_V07_RECTIFIER_CANDIDATES)
-    align = resolve_cleanroom_weight(PUBLIC_MIT_V07_ALIGNER_CANDIDATES)
-    dec = resolve_cleanroom_weight(PUBLIC_MIT_V07_DECODER_CANDIDATES)
+    rect = resolve_cleanroom_weight(PUBLIC_MIT_V10_RECTIFIER_CANDIDATES)
+    align = resolve_cleanroom_weight(PUBLIC_MIT_V10_ALIGNER_CANDIDATES)
+    dec = resolve_cleanroom_weight(PUBLIC_MIT_V10_DECODER_CANDIDATES)
     sec: Path | None = None
     if quality == "flagship":
-        sec = resolve_cleanroom_weight(PUBLIC_MIT_V07_SECONDARY_DECODER_CANDIDATES)
+        sec = resolve_cleanroom_weight(PUBLIC_MIT_V10_SECONDARY_DECODER_CANDIDATES)
     missing = [p for p in (rect, align, dec, *((sec,) if sec is not None else ())) if not p.is_file()]
     if missing:
         raise FileNotFoundError(
-            f"ECGParse v0.8.0 pure-MIT ({quality}) weights missing: {', '.join(str(p) for p in missing)}. "
+            f"ECGParse v1.0.0 pure-MIT ({quality}) weights missing: {', '.join(str(p) for p in missing)}. "
             f"Run `ecgparse setup{' --quality flagship' if quality == 'flagship' else ''}`."
         )
     return {
@@ -423,6 +421,290 @@ def _apply_column_pooled_x_residual(
     return out, float(np.max(np.abs(scale * a_q)))
 
 
+def _extract_dominant_grid_map(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, str]:
+    """Color-agnostic grid-line contrast map (supports pink/red, blue/teal, green, yellow, and monochrome)."""
+    rf = rgb[:, :, 0].astype(np.float32)
+    gf = rgb[:, :, 1].astype(np.float32)
+    bf = rgb[:, :, 2].astype(np.float32)
+    min_c = np.minimum(np.minimum(rf, gf), bf)
+    max_c = np.maximum(np.maximum(rf, gf), bf)
+    r_med = float(np.median(max_c[::4, ::4]))
+    not_ink = ((min_c > max(55.0, 0.40 * r_med)) & (max_c > max(85.0, 0.62 * r_med))).astype(np.float32)
+    c_red = np.clip(rf - 0.5 * (gf + bf), 0.0, 255.0)
+    c_blue = np.clip(bf - 0.5 * (rf + gf), 0.0, 255.0)
+    c_green = np.clip(gf - 0.5 * (rf + bf), 0.0, 255.0)
+    c_yel = np.clip(0.5 * (rf + gf) - bf, 0.0, 255.0)
+    p96s = [
+        float(np.percentile(c_red[::4, ::4], 96)),
+        float(np.percentile(c_blue[::4, ::4], 96)),
+        float(np.percentile(c_green[::4, ::4], 96)),
+        float(np.percentile(c_yel[::4, ::4], 96)),
+    ]
+    best_i = int(np.argmax(p96s))
+    names = ("red", "blue", "green", "yellow")
+    if p96s[best_i] >= 10.0:
+        return [c_red, c_blue, c_green, c_yel][best_i], not_ink, names[best_i]
+    lum = 0.299 * rf + 0.587 * gf + 0.114 * bf
+    return (255.0 - lum), not_ink, "mono"
+
+
+def _snap_v6_intersections_to_orig_grid(
+    rgb_upright: np.ndarray,
+    pts_ij: np.ndarray,
+    pts_xy: np.ndarray,
+    pts_sig: np.ndarray,
+    *,
+    max_snap_px: float = 2.5,
+) -> tuple[np.ndarray, np.ndarray, int]:
+    """Color-agnostic sub-pixel 5-mm grid-intersection snapping on the untouched upright RGB."""
+    H, W = rgb_upright.shape[:2]
+    g_map, not_ink, _ = _extract_dominant_grid_map(rgb_upright)
+    g_hp_x = (g_map - cv2.GaussianBlur(g_map, (25, 1), 0)) * not_ink
+    g_hp_y = (g_map - cv2.GaussianBlur(g_map, (1, 25), 0)) * not_ink
+    out_xy = pts_xy.astype(np.float64).copy()
+    out_sig = pts_sig.astype(np.float64).copy()
+    n_snapped = 0
+    for k in range(len(pts_xy)):
+        xr, yr = float(pts_xy[k, 0]), float(pts_xy[k, 1])
+        ix, iy = int(round(xr)), int(round(yr))
+        if not (12 <= ix < W - 12 and 12 <= iy < H - 12):
+            continue
+        nb_x = not_ink[iy - 8 : iy + 9, ix - 4 : ix + 5]
+        if float(nb_x.mean()) < 0.75:
+            out_sig[k] *= 4.0
+            continue
+        prof_x = g_hp_x[iy - 8 : iy + 9, ix - 4 : ix + 5].sum(axis=0) / np.maximum(nb_x.sum(axis=0), 1.0)
+        pk = int(np.argmax(prof_x))
+        if 1 <= pk <= 7 and prof_x[pk] > 3.0 and prof_x[pk] > float(np.median(prof_x)) + 2.0:
+            y0, y1, y2 = float(prof_x[pk - 1]), float(prof_x[pk]), float(prof_x[pk + 1])
+            d = y0 - 2.0 * y1 + y2
+            sub = float(np.clip(0.5 * (y0 - y2) / d, -0.5, 0.5)) if d < -1e-6 else 0.0
+            new_x = (ix - 4) + pk + sub
+            if abs(new_x - xr) <= max_snap_px:
+                out_xy[k, 0] = new_x
+                out_sig[k] = min(out_sig[k], 0.35)
+                n_snapped += 1
+        nb_y = not_ink[iy - 4 : iy + 5, ix - 8 : ix + 9]
+        if float(nb_y.mean()) >= 0.75:
+            prof_y = g_hp_y[iy - 4 : iy + 5, ix - 8 : ix + 9].sum(axis=1) / np.maximum(nb_y.sum(axis=1), 1.0)
+            pky = int(np.argmax(prof_y))
+            if 1 <= pky <= 7 and prof_y[pky] > 3.0 and prof_y[pky] > float(np.median(prof_y)) + 2.0:
+                y0, y1, y2 = float(prof_y[pky - 1]), float(prof_y[pky]), float(prof_y[pky + 1])
+                d = y0 - 2.0 * y1 + y2
+                sub = float(np.clip(0.5 * (y0 - y2) / d, -0.5, 0.5)) if d < -1e-6 else 0.0
+                new_y = (iy - 4) + pky + sub
+                if abs(new_y - yr) <= max_snap_px:
+                    out_xy[k, 1] = new_y
+    return out_xy, out_sig, n_snapped
+
+
+def _solve_aniso_denoised_lattice_mesh(
+    grid_smooth: np.ndarray,
+    i0: int,
+    i1: int,
+    j0: int,
+    j1: int,
+    pts_ij: np.ndarray,
+    pts_xy: np.ndarray,
+    pts_sig: np.ndarray,
+    *,
+    lam_par: float = 12.0,
+    lam_perp: float = 0.01,
+    lam_prior: float = 0.005,
+) -> tuple[np.ndarray, bool]:
+    """Sparse anisotropic Huber-denoised 5-mm lattice mesh preserving sharp single-box ADF pinch cliffs."""
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
+
+    Hg, Wg, _ = grid_smooth.shape
+    N = Hg * Wg
+    if Hg < 6 or Wg < 6 or len(pts_ij) < 60:
+        return grid_smooth, False
+
+    obs_rx = np.zeros((Hg, Wg), dtype=np.float64)
+    obs_ry = np.zeros((Hg, Wg), dtype=np.float64)
+    obs_w = np.zeros((Hg, Wg), dtype=np.float64)
+    obs_m = np.zeros((Hg, Wg), dtype=bool)
+
+    sig_med = max(float(np.median(pts_sig)), 1e-3)
+    for k in range(len(pts_ij)):
+        gi = int(round(float(pts_ij[k, 0]))) - i0
+        gj = int(round(float(pts_ij[k, 1]))) - j0
+        if 0 <= gj < Hg and 0 <= gi < Wg:
+            w = 1.0 / float(np.clip((pts_sig[k] / sig_med) ** 2, 0.25, 25.0))
+            if (not obs_m[gj, gi]) or (w > obs_w[gj, gi]):
+                obs_rx[gj, gi] = float(pts_xy[k, 0] - grid_smooth[gj, gi, 0])
+                obs_ry[gj, gi] = float(pts_xy[k, 1] - grid_smooth[gj, gi, 1])
+                obs_w[gj, gi] = w
+                obs_m[gj, gi] = True
+
+    wx = obs_w.copy()
+    wy = obs_w.copy()
+    for gi in range(Wg):
+        js = np.where(obs_m[:, gi])[0]
+        if len(js) >= 5:
+            vals = obs_rx[js, gi]
+            for idx_k, gj in enumerate(js):
+                med = float(np.median(vals[max(0, idx_k - 3) : min(len(js), idx_k + 4)]))
+                diff = abs(float(obs_rx[gj, gi]) - med)
+                if diff > 1.25:
+                    wx[gj, gi] *= 1.25 / diff
+    for gj in range(Hg):
+        is_ = np.where(obs_m[gj, :])[0]
+        if len(is_) >= 5:
+            vals = obs_ry[gj, is_]
+            for idx_k, gi in enumerate(is_):
+                med = float(np.median(vals[max(0, idx_k - 3) : min(len(is_), idx_k + 4)]))
+                diff = abs(float(obs_ry[gj, gi]) - med)
+                if diff > 1.25:
+                    wy[gj, gi] *= 1.25 / diff
+
+    def _solve_2d(obs_val: np.ndarray, w_map: np.ndarray, lam_y: float, lam_x: float) -> np.ndarray:
+        rows, cols, data = [], [], []
+        idx = np.arange(N, dtype=np.int32).reshape(Hg, Wg)
+        diag = w_map.ravel() + lam_prior
+        if Hg > 1 and lam_y > 0:
+            u, v = idx[:-1, :].ravel(), idx[1:, :].ravel()
+            np.add.at(diag, u, lam_y)
+            np.add.at(diag, v, lam_y)
+            rows.extend([u, v])
+            cols.extend([v, u])
+            data.extend([np.full(len(u), -lam_y), np.full(len(u), -lam_y)])
+        if Wg > 1 and lam_x > 0:
+            u, v = idx[:, :-1].ravel(), idx[:, 1:].ravel()
+            np.add.at(diag, u, lam_x)
+            np.add.at(diag, v, lam_x)
+            rows.extend([u, v])
+            cols.extend([v, u])
+            data.extend([np.full(len(u), -lam_x), np.full(len(u), -lam_x)])
+        rows.append(np.arange(N, dtype=np.int32))
+        cols.append(np.arange(N, dtype=np.int32))
+        data.append(diag)
+        A = sp.csr_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N))
+        return spla.spsolve(A, (w_map * obs_val).ravel()).reshape(Hg, Wg)
+
+    rx_sol = _solve_2d(obs_rx, wx, lam_y=lam_par, lam_x=lam_perp)
+    ry_sol = _solve_2d(obs_ry, wy, lam_y=lam_perp, lam_x=lam_par)
+    out = grid_smooth.astype(np.float64).copy()
+    out[:, :, 0] += rx_sol
+    out[:, :, 1] += ry_sol
+
+    # Enforce strict diffeomorphic monotonicity (reject if any grid box folds/collapses!)
+    base_dx = float(np.median(np.diff(grid_smooth[:, :, 0].astype(np.float64), axis=1)))
+    base_dy = float(np.median(np.diff(grid_smooth[:, :, 1].astype(np.float64), axis=0)))
+    if base_dx <= 1.0 or base_dy <= 1.0:
+        return grid_smooth, False
+    if float(np.diff(out[:, :, 0], axis=1).min()) < 0.35 * base_dx or float(np.diff(out[:, :, 1], axis=0).min()) < 0.35 * base_dy:
+        return grid_smooth, False
+    return out.astype(np.float32), True
+
+
+def _measure_1mm_achromatic_box_shift_px(
+    work_rgb: np.ndarray,
+    *,
+    px_per_mm: float = 8.0,
+    sig_boxes: float = 1.8,
+    min_snr: float = 8.0,
+    min_y_corr: float = 0.45,
+) -> tuple[np.ndarray, dict[str, float]]:
+    """Color-agnostic aliasing-free 1-mm achromatic (bg_v - max(R,G,B)) thermal-grid phase shift detector.
+
+    Because `bg_v - max(R, G, B)` (`1 - V` optical unmixing) has zero response to chromatic pre-printed
+    grids of any hue (pink, red, orange, yellow, green, teal, blue) and unit gain to achromatic gray/black
+    thermal 1-mm grid dots, this isolates thermally-printed platen-roller slip cleanly across vendors while
+    failing closed to exact zeros on gridless, digital, low-res, monitor, or crumpled captures.
+    """
+    H, W = work_rgb.shape[:2]
+    zeros = np.zeros(W, dtype=np.float32)
+    p1 = float(px_per_mm)
+    step5 = int(round(5.0 * p1))
+    n_boxes = (W - 1) // step5
+    if H < 300 or n_boxes < 20 or abs(p1 - 8.0) > 0.25:
+        return zeros, {"snr": 0.0, "yCorr": 0.0, "sdSamp": 0.0, "fired": 0.0}
+
+    ya, yb = int(0.18 * H), int(0.95 * H)
+    y_idx = np.arange(ya, yb)
+    w_no5y = np.abs(((y_idx + 0.5 * step5) % step5) - 0.5 * step5) > 3.5
+
+    band = work_rgb[ya:yb].astype(np.float32)
+    max_c = np.maximum(np.maximum(band[:, :, 0], band[:, :, 1]), band[:, :, 2])
+    min_c = np.minimum(np.minimum(band[:, :, 0], band[:, :, 1]), band[:, :, 2])
+    bg_v = cv2.GaussianBlur(max_c, (31, 31), 0)
+    # Strict 9x9 dilated ink/text/divider exclusion mask
+    ink = ((bg_v - max_c) > 16.0) | (min_c < 0.45 * bg_v)
+    clean = ~(cv2.dilate(ink.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+    ach = np.clip(bg_v - max_c, -10.0, 10.0)
+
+    # Exact symmetric 4-period interior window [4..step5-4) (zero 5-mm bleed & exact flip symmetry!)
+    u32 = np.arange(4, step5 - 4, dtype=np.float64) + 0.5
+    exp32 = np.exp(-2j * np.pi * u32 / p1)
+
+    def _box_phasors(ach_sub: np.ndarray, cln_sub: np.ndarray) -> np.ndarray:
+        col = (ach_sub * cln_sub).sum(axis=0) / np.maximum(cln_sub.sum(axis=0), 1.0)
+        zs = np.empty(n_boxes, dtype=np.complex128)
+        for b in range(n_boxes):
+            seg = col[b * step5 + 4 : b * step5 + step5 - 4]
+            zs[b] = np.dot(seg - float(seg.mean()), exp32)
+        return zs
+
+    def _smooth_phase_px(zs: np.ndarray) -> np.ndarray:
+        zr = cv2.GaussianBlur(zs.real.reshape(1, -1).astype(np.float32), (0, 0), float(sig_boxes)).ravel()
+        zi = cv2.GaussianBlur(zs.imag.reshape(1, -1).astype(np.float32), (0, 0), float(sig_boxes)).ravel()
+        ph = -np.unwrap(np.angle(zr + 1j * zi)) * (p1 / (2.0 * np.pi))
+        ph -= float(np.median(ph[3:-3]))
+        return ph
+
+    zs_all = _box_phasors(ach[w_no5y], clean[w_no5y])
+    col_all = (ach[w_no5y] * clean[w_no5y]).sum(axis=0) / np.maximum(clean[w_no5y].sum(axis=0), 1.0)
+    xs = np.arange(W, dtype=np.float64) + 0.5
+    w_no5x = (np.abs(((xs + 0.5 * step5) % step5) - 0.5 * step5) > 3.5).astype(np.float64)
+    num = cv2.GaussianBlur((col_all * w_no5x).reshape(1, -1).astype(np.float32), (17, 1), 0).ravel()
+    den = cv2.GaussianBlur(w_no5x.reshape(1, -1).astype(np.float32), (17, 1), 0).ravel()
+    hp = ((col_all - num / np.maximum(den, 1e-3)) * w_no5x)[int(0.08 * W) : int(0.92 * W)]
+    sp = np.abs(np.fft.rfft(hp - float(hp.mean())))
+    fr = np.fft.rfftfreq(len(hp), d=1.0)
+    f1 = 1.0 / p1
+    fb = np.abs(fr - f1) < 0.008
+    bg = (
+        (fr > 0.55 * f1) & (fr < 1.60 * f1) & (~fb)
+        & (np.abs(fr - 0.80 * f1) > 0.008) & (np.abs(fr - 1.20 * f1) > 0.008)
+    )
+    snr = float(sp[fb].max() / max(float(np.median(sp[bg])), 1e-6)) if (fb.any() and bg.any()) else 0.0
+
+    ny = ach.shape[0]
+    band_phs = []
+    for f0, f1_y in ((0.0, 0.34), (0.33, 0.67), (0.66, 1.0)):
+        sl = slice(int(f0 * ny), int(f1_y * ny))
+        m_y = w_no5y[sl]
+        zb = _box_phasors(ach[sl][m_y], clean[sl][m_y])
+        band_phs.append(_smooth_phase_px(zb)[3:-3])
+    y_corrs = [
+        float(np.corrcoef(band_phs[0], band_phs[1])[0, 1]) if (np.std(band_phs[0]) > 1e-4 and np.std(band_phs[1]) > 1e-4) else 0.0,
+        float(np.corrcoef(band_phs[1], band_phs[2])[0, 1]) if (np.std(band_phs[1]) > 1e-4 and np.std(band_phs[2]) > 1e-4) else 0.0,
+        float(np.corrcoef(band_phs[0], band_phs[2])[0, 1]) if (np.std(band_phs[0]) > 1e-4 and np.std(band_phs[2]) > 1e-4) else 0.0,
+    ]
+    y_corr_med = float(np.median(y_corrs))
+    ph_boxes = _smooth_phase_px(zs_all)
+    ph_boxes[:2] = ph_boxes[2]
+    ph_boxes[-2:] = ph_boxes[-3]
+    sd_samp = float(np.std(ph_boxes[3:-3]) * (20.0 / p1))
+
+    fired = (snr >= min_snr) and (y_corr_med >= min_y_corr) and (sd_samp >= 0.08)
+    info = {
+        "snr": round(snr, 2),
+        "yCorr": round(y_corr_med, 3),
+        "sdSamp": round(sd_samp, 3),
+        "fired": 1.0 if fired else 0.0,
+    }
+    if not fired:
+        return zeros, info
+
+    bx = (np.arange(n_boxes, dtype=np.float64) + 0.5) * step5
+    dp_x = np.interp(np.arange(W, dtype=np.float64) + 0.5, bx, ph_boxes)
+    dp_x = np.clip(dp_x, -2.5, 2.5).astype(np.float32)
+    return dp_x, info
+
+
 class CleanRoomGridRectifier:
     """Layout-agnostic 2D paper-grid & orientation TPS rectifier (100% MIT; supports v3 phase and v4 stride-1 intersection mesh!)."""
 
@@ -432,8 +714,12 @@ class CleanRoomGridRectifier:
         device: str = "auto",
         infer_hw_v4: tuple[int, int] | None = None,
         enable_col_pooled_x_residual: bool = False,
+        v6_tps_smoothing: float = 120.0,
+        enable_v6_planar_duallock: bool = False,
     ) -> None:
         self.enable_col_pooled_x_residual = bool(enable_col_pooled_x_residual)
+        self.v6_tps_smoothing = float(v6_tps_smoothing)
+        self.enable_v6_planar_duallock = bool(enable_v6_planar_duallock)
         self.device = _select_device(device)
         self.weight_path = Path(weight_path) if weight_path is not None else resolve_cleanroom_weight(
             (
@@ -451,9 +737,32 @@ class CleanRoomGridRectifier:
         ckpt = _load_cleanroom_checkpoint(self.weight_path)
         sd = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
         arch = _normalize_ckpt_arch(ckpt.get("arch", "")) if isinstance(ckpt, dict) else ""
-        self.is_v5 = (arch == "ECGParseGridRectifierV5") or ("aspp32.branches.0.block.0.weight" in sd)
+        self.is_v6 = (arch == "ECGParseGridRectifierV6") or ("head_subpix.0.block.0.weight" in sd)
+        self.is_v5 = self.is_v6 or (arch == "ECGParseGridRectifierV5") or ("aspp32.branches.0.block.0.weight" in sd)
         self.is_v4 = self.is_v5 or (arch == "ECGParseGridRectifierV4") or ("up0.conv1.block.0.weight" in sd)
-        if self.is_v5:
+        if self.is_v6:
+            from ecg_pipeline.cleanroom.grid_rectifier_v6 import ECGParseGridRectifierV6, RECT_V6_STAGE2_HW
+
+            cfg = dict(ckpt.get("config", {})) if isinstance(ckpt, dict) else {}
+            fc = cfg.pop("fine_ch", (32, 64))
+            bb = str(cfg.pop("backbone", "convnext_base"))
+            self.model = ECGParseGridRectifierV6(
+                bb,
+                pretrained=False,
+                ctx_dim=int(cfg.get("ctx_dim", 448)),
+                axial_layers=int(cfg.get("axial_layers", 3)),
+                fine_ch=(int(fc[0]), int(fc[1])),
+            )
+            ckpt_hw = ckpt.get("img_hw") if isinstance(ckpt, dict) else None
+            def_hw = (
+                (int(ckpt_hw[0]), int(ckpt_hw[1]))
+                if isinstance(ckpt_hw, (list, tuple)) and len(ckpt_hw) == 2 and int(ckpt_hw[0]) >= 896
+                else RECT_V6_STAGE2_HW
+            )
+            self.img_h = int(infer_hw_v4[0]) if infer_hw_v4 is not None else def_hw[0]
+            self.img_w = int(infer_hw_v4[1]) if infer_hw_v4 is not None else def_hw[1]
+            self.img_size = max(self.img_h, self.img_w)
+        elif self.is_v5:
             from ecg_pipeline.cleanroom.grid_rectifier_v5 import ECGParseGridRectifierV5
 
             cfg = dict(ckpt.get("config", {})) if isinstance(ckpt, dict) else {}
@@ -505,11 +814,15 @@ class CleanRoomGridRectifier:
         with torch.autocast(self.device.type, dtype=torch.bfloat16, enabled=(self.device.type in ("mps", "cuda"))):
             out = self.model(x)
         rot_k = int(out["orientation_logits"].float().argmax(dim=1).item())
-        maps = out["maps"][0].float().cpu().numpy()  # (8, H, W): [mask, cos_x, sin_x, cos_y, sin_y, inter, gv, gh]
+        maps = out["maps"][0].float().cpu().numpy()  # (8 or 11, H, W): [mask, cos_x, sin_x, cos_y, sin_y, inter, gv, gh, (dx_sub, dy_sub, log_var)]
         paper_prob = 1.0 / (1.0 + np.exp(-np.clip(maps[0], -20, 20)))
         cos_x, sin_x = np.tanh(maps[1]), np.tanh(maps[2])
         cos_y, sin_y = np.tanh(maps[3]), np.tanh(maps[4])
         inter_prob = 1.0 / (1.0 + np.exp(-np.clip(maps[5], -20, 20)))
+        if maps.shape[0] >= 11:
+            self._last_v6_subpix = (maps[8].copy(), maps[9].copy(), maps[10].copy())
+        else:
+            self._last_v6_subpix = None
         return rot_k, paper_prob, cos_x, sin_x, cos_y, sin_y, inter_prob, lb_scale, float(pad_x), float(pad_y)
 
     def _rectify_v4(
@@ -592,19 +905,27 @@ class CleanRoomGridRectifier:
         # Extract sub-pixel 5-mm x 5-mm intersection peaks directly at stride-1!
         loc_max = (inter_prob == maximum_filter(inter_prob, size=7)) & (inter_prob > 0.30) & both_full
         py_idx, px_idx = np.nonzero(loc_max)
+        v6_sub = getattr(self, "_last_v6_subpix", None) if self.is_v6 else None
 
         # Assign exact integer (i, j) = round(gx, gy) via unwrapped phase (ZERO unbounded marching!)
-        best_by_ij: dict[tuple[int, int], tuple[float, float, float]] = {}
+        best_by_ij: dict[tuple[int, int], tuple[float, float, float, float]] = {}
         for y0, x0 in zip(py_idx, px_idx):
             if y0 < 2 or y0 >= H - 2 or x0 < 2 or x0 >= W - 2:
                 continue
-            patch = np.clip(inter_prob[y0 - 2 : y0 + 3, x0 - 2 : x0 + 3] - 0.10, 0.0, 1.0)
-            s_p = float(patch.sum())
-            if s_p < 1e-6:
-                continue
-            yy_l, xx_l = np.mgrid[y0 - 2 : y0 + 3, x0 - 2 : x0 + 3]
-            ysub = float((patch * yy_l).sum() / s_p)
-            xsub = float((patch * xx_l).sum() / s_p)
+            if v6_sub is not None:
+                dx_map, dy_map, lv_map = v6_sub
+                xsub = float(x0) + float(dx_map[y0, x0])
+                ysub = float(y0) + float(dy_map[y0, x0])
+                sigma_xy = float(math.exp(0.5 * float(lv_map[y0, x0])))
+            else:
+                patch = np.clip(inter_prob[y0 - 2 : y0 + 3, x0 - 2 : x0 + 3] - 0.10, 0.0, 1.0)
+                s_p = float(patch.sum())
+                if s_p < 1e-6:
+                    continue
+                yy_l, xx_l = np.mgrid[y0 - 2 : y0 + 3, x0 - 2 : x0 + 3]
+                ysub = float((patch * yy_l).sum() / s_p)
+                xsub = float((patch * xx_l).sum() / s_p)
+                sigma_xy = 1.0
             gx_p = float(gx_full[y0, x0])
             gy_p = float(gy_full[y0, x0])
             gi, gj = int(round(gx_p)), int(round(gy_p))
@@ -616,14 +937,15 @@ class CleanRoomGridRectifier:
             score = float(inter_prob[y0, x0])
             prev = best_by_ij.get((gi, gj))
             if prev is None or score > prev[0]:
-                best_by_ij[(gi, gj)] = (score, ox, oy)
+                best_by_ij[(gi, gj)] = (score, ox, oy, sigma_xy)
 
         n_inter = len(best_by_ij)
         step_out_px = int(round(5.0 * target_px_per_mm))  # 40 px per 5-mm box at 8 px/mm
 
         if n_inter >= 60:
             pts_ij = np.array([[gi, gj] for (gi, gj) in best_by_ij.keys()], dtype=np.float64)
-            pts_xy = np.array([[ox, oy] for (_, ox, oy) in best_by_ij.values()], dtype=np.float64)
+            pts_xy = np.array([[ox, oy] for (_, ox, oy, _) in best_by_ij.values()], dtype=np.float64)
+            pts_sig = np.array([sig for (_, _, _, sig) in best_by_ij.values()], dtype=np.float64)
             i0 = int(round(float(np.percentile(pts_ij[:, 0], 0.5))))
             i1 = int(round(float(np.percentile(pts_ij[:, 0], 99.5))))
             j0 = int(round(float(np.percentile(pts_ij[:, 1], 0.5))))
@@ -650,6 +972,7 @@ class CleanRoomGridRectifier:
             # 2-pass robust integer-lattice TPS in EXACT 5-mm box coordinates (beats Hengck Stage-1!)
             pts_ij_raw = pts_ij
             pts_xy_raw = pts_xy
+            pts_sig_raw = pts_sig
             rbf_rough = RBFInterpolator(pts_ij_raw, pts_xy_raw, kernel="thin_plate_spline", smoothing=50.0)
             err = np.linalg.norm(rbf_rough(pts_ij_raw) - pts_xy_raw, axis=-1)
             med_err = float(np.median(err))
@@ -658,6 +981,7 @@ class CleanRoomGridRectifier:
             if int(inliers.sum()) >= 32:
                 pts_ij = pts_ij_raw[inliers]
                 pts_xy = pts_xy_raw[inliers]
+                pts_sig = pts_sig_raw[inliers]
 
             # Measure physical 3D sheet non-planarity (95th-pct homography residual in mm)
             pts_rect = np.stack([(pts_ij[:, 0] - i0) * step_out_px, (pts_ij[:, 1] - j0) * step_out_px], axis=-1)
@@ -675,8 +999,10 @@ class CleanRoomGridRectifier:
                     nonplanar_p95_mm = 0.0
 
             # Cycle 22D: Crumple-adaptive neighbor-verified TPS (strictly gated on nonplanar_p95_mm >= 4.5 mm
-            # so gentle curved phones and flatbeds stay 100% bit-exact at smoothing=250.0!).
-            if nonplanar_p95_mm >= 4.5 and len(pts_ij_raw) >= 80:
+            # for RectV5 so gentle curved phones and flatbeds stay 100% bit-exact at smoothing=250.0; RectV6
+            # detects full-corner meshes so uses >= 5.5 mm to avoid firing on gently curved phone borders).
+            crumple_gate_mm = 5.5 if (v6_sub is not None) else 4.5
+            if nonplanar_p95_mm >= crumple_gate_mm and len(pts_ij_raw) >= 80:
                 lut_raw = {
                     (int(pts_ij_raw[k, 0]), int(pts_ij_raw[k, 1])): pts_xy_raw[k]
                     for k in range(len(pts_ij_raw))
@@ -713,9 +1039,26 @@ class CleanRoomGridRectifier:
                     if int(in_loc.sum()) >= 48:
                         pts_ij = pts_c_ij[in_loc]
                         pts_xy = pts_c_xy[in_loc]
+                        pts_sig = pts_sig_raw[keep_mask][in_loc]
                 n_meshed = len(pts_ij)
-                rbf = RBFInterpolator(pts_ij, pts_xy, kernel="thin_plate_spline", smoothing=5.0)
-                warp_mode = "v4_inter_lattice_crumple_tps"
+                if v6_sub is not None:
+                    sig_med = max(float(np.median(pts_sig)), 1e-3)
+                    s_vec = np.clip((pts_sig / sig_med) ** 2, 0.25, 64.0) * 5.0
+                    rbf = RBFInterpolator(pts_ij, pts_xy, kernel="thin_plate_spline", smoothing=s_vec)
+                    warp_mode = "v6_subpix_crumple_tps"
+                else:
+                    rbf = RBFInterpolator(pts_ij, pts_xy, kernel="thin_plate_spline", smoothing=5.0)
+                    warp_mode = "v4_inter_lattice_crumple_tps"
+                col_x_max_px = 0.0
+            elif v6_sub is not None:
+                # Cycle 28 V6: Confidence-weighted Bayesian TPS using per-vertex heteroscedastic variance!
+                # Crisp sub-pixel vertices track sharp ADF pinch-roller cliffs without Gibbs dipoles while
+                # occluded/ink-buried vertices receive automatically scaled-up smoothing weight.
+                n_meshed = len(pts_ij)
+                sig_med = max(float(np.median(pts_sig)), 1e-3)
+                s_vec = np.clip((pts_sig / sig_med) ** 2, 0.20, 100.0) * float(self.v6_tps_smoothing)
+                rbf = RBFInterpolator(pts_ij, pts_xy, kernel="thin_plate_spline", smoothing=s_vec)
+                warp_mode = "v6_subpix_conf_tps"
                 col_x_max_px = 0.0
             else:
                 n_meshed = len(pts_ij)
@@ -725,6 +1068,26 @@ class CleanRoomGridRectifier:
 
             jj_l, ii_l = np.meshgrid(np.arange(j0, j1 + 1, dtype=np.float64), np.arange(i0, i1 + 1, dtype=np.float64), indexing="ij")
             grid_orig = rbf(np.stack([ii_l.ravel(), jj_l.ravel()], axis=-1)).reshape(j1 - j0 + 1, i1 - i0 + 1, 2).astype(np.float32)
+            duallock_snapped = False
+            if (
+                self.enable_v6_planar_duallock
+                and v6_sub is not None
+                and warp_mode == "v6_subpix_conf_tps"
+                and nonplanar_p95_mm < 2.2
+                and len(pts_ij) >= 60
+            ):
+                # Cycle 33: Color-agnostic sub-pixel 5-mm snapping + anisotropic denoised lattice mesh
+                # strictly on planar/flatbed sheets (nonplanar_p95_mm < 2.2 mm) — recovers sharp single-box
+                # ADF pinch-roller cliffs without touching curved 3D phones or crumpled photographs!
+                sn_xy, sn_sig, n_sn = _snap_v6_intersections_to_orig_grid(rgb_upright, pts_ij, pts_xy, pts_sig)
+                if n_sn >= int(0.40 * len(pts_ij)):
+                    grid_mesh, ok_mesh = _solve_aniso_denoised_lattice_mesh(
+                        grid_orig, i0, i1, j0, j1, pts_ij, sn_xy, sn_sig,
+                    )
+                    if ok_mesh:
+                        grid_orig = grid_mesh
+                        duallock_snapped = True
+                        warp_mode = "v6_planar_duallock_mesh"
             if (
                 self.is_v5
                 and self.enable_col_pooled_x_residual
@@ -737,6 +1100,7 @@ class CleanRoomGridRectifier:
                     warp_mode = "v5_inter_lattice_col_pooled_x"
         else:
             col_x_max_px = 0.0
+            duallock_snapped = False
             # Clean fallback for gridless ECG paper: Box-unit continuous-phase TPS -> regular integer lattice
             gx_vals, gy_vals = gx_d[both_d], gy_d[both_d]
             i0 = int(math.floor(float(np.percentile(gx_vals, 0.5))))
@@ -782,22 +1146,57 @@ class CleanRoomGridRectifier:
         g_up = F.interpolate(g_t, size=(out_h, out_w), mode="bilinear", align_corners=True)
         map_ux = g_up[0, 0].numpy().astype(np.float32)
         map_uy = g_up[0, 1].numpy().astype(np.float32)
-        gx_norm = g_up[0, 0] / max(float(wu - 1), 1.0) * 2.0 - 1.0
-        gy_norm = g_up[0, 1] / max(float(hu - 1), 1.0) * 2.0 - 1.0
-        im_t = torch.from_numpy(np.ascontiguousarray(rgb_upright).transpose(2, 0, 1)).unsqueeze(0).float()
-        rect_rgb = (
-            F.grid_sample(
-                im_t,
-                torch.stack([gx_norm, gy_norm], dim=-1).unsqueeze(0),
-                mode="bilinear",
-                padding_mode="border",
-                align_corners=True,
-            )[0]
-            .permute(1, 2, 0)
-            .clamp(0.0, 255.0)
-            .byte()
-            .numpy()
-        )
+        duallock_passes = 0
+        duallock_info0: dict[str, float] | None = None
+        if self.enable_v6_planar_duallock and v6_sub is not None and nonplanar_p95_mm < 2.2:
+            # Lanczos4 resampling eliminates bilinear pixel-grid aliasing before 1-mm achromatic thermal lock!
+            rect_rgb = cv2.remap(
+                rgb_upright, map_ux, map_uy,
+                interpolation=cv2.INTER_LANCZOS4,
+                borderMode=cv2.BORDER_CONSTANT,
+                borderValue=(255, 255, 255),
+            )
+            ys_g = np.arange(out_h, dtype=np.float32)[:, None]
+            for p_idx in range(2):
+                dp_x, dl_info = _measure_1mm_achromatic_box_shift_px(
+                    rect_rgb,
+                    px_per_mm=float(target_px_per_mm),
+                    sig_boxes=1.8,
+                    min_snr=8.0,
+                    min_y_corr=0.45 if p_idx == 0 else 0.25,
+                )
+                if p_idx == 0:
+                    duallock_info0 = dl_info
+                if dl_info["fired"] < 0.5:
+                    break
+                mx_1 = np.broadcast_to((np.arange(out_w, dtype=np.float32) + dp_x)[None, :], (out_h, out_w)).astype(np.float32)
+                my_1 = np.broadcast_to(ys_g, (out_h, out_w)).astype(np.float32)
+                map_ux = cv2.remap(map_ux, mx_1, my_1, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+                map_uy = cv2.remap(map_uy, mx_1, my_1, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+                rect_rgb = cv2.remap(
+                    rgb_upright, map_ux, map_uy,
+                    interpolation=cv2.INTER_LANCZOS4,
+                    borderMode=cv2.BORDER_CONSTANT,
+                    borderValue=(255, 255, 255),
+                )
+                duallock_passes += 1
+        else:
+            gx_norm = g_up[0, 0] / max(float(wu - 1), 1.0) * 2.0 - 1.0
+            gy_norm = g_up[0, 1] / max(float(hu - 1), 1.0) * 2.0 - 1.0
+            im_t = torch.from_numpy(np.ascontiguousarray(rgb_upright).transpose(2, 0, 1)).unsqueeze(0).float()
+            rect_rgb = (
+                F.grid_sample(
+                    im_t,
+                    torch.stack([gx_norm, gy_norm], dim=-1).unsqueeze(0),
+                    mode="bilinear",
+                    padding_mode="border",
+                    align_corners=True,
+                )[0]
+                .permute(1, 2, 0)
+                .clamp(0.0, 255.0)
+                .byte()
+                .numpy()
+            )
 
         if rot_k == 0:
             orig_x, orig_y = map_ux, map_uy
@@ -827,6 +1226,9 @@ class CleanRoomGridRectifier:
                 "rectShapeHW": [out_h, out_w],
                 "nonplanarP95Mm": round(nonplanar_p95_mm, 3),
                 "colPooledXResidMaxPx": round(float(col_x_max_px), 3),
+                "dualLockSnapped": bool(duallock_snapped),
+                "dualLockPasses": int(duallock_passes),
+                "dualLockInfo": duallock_info0,
             },
         )
 
@@ -1096,14 +1498,24 @@ def _estimate_global_5mm_phase(
         lum = 0.299 * r + 0.587 * g + 0.114 * b
         bg_l = cv2.GaussianBlur(lum, (0, 0), sigmaX=max(12.0, 3.0 * px_per_mm_x))
         resp = np.clip(bg_l - lum, 0.0, 255.0)
-        ink = lum < 0.50 * bg_l
-        if float(np.percentile(resp[~ink], 95)) < 6.0:
-            return None
+        # Strip-median along Y/X naturally rejects sparse ECG ink while preserving full-length
+        # solid-black/dark-gray 5-mm monochrome gridlines (which `lum < 0.50 * bg_l` would mask out!).
+        med_x = np.median(resp, axis=0).astype(np.float32)
+        med_y = np.median(resp, axis=1).astype(np.float32)
+        if float(np.percentile(med_x, 98)) >= 6.0 and float(np.percentile(med_y, 98)) >= 6.0:
+            prof_x = med_x
+            prof_y = med_y
+            ink = None
+        else:
+            ink = lum < 0.50 * bg_l
+            if float(np.percentile(resp[~ink], 95)) < 6.0:
+                return None
 
-    valid = (~ink).astype(np.float32)
-    resp_z = resp * valid
-    prof_x = resp_z.sum(axis=0) / np.maximum(valid.sum(axis=0), 1.0)
-    prof_y = resp_z.sum(axis=1) / np.maximum(valid.sum(axis=1), 1.0)
+    if ink is not None:
+        valid = (~ink).astype(np.float32)
+        resp_z = resp * valid
+        prof_x = resp_z.sum(axis=0) / np.maximum(valid.sum(axis=0), 1.0)
+        prof_y = resp_z.sum(axis=1) / np.maximum(valid.sum(axis=1), 1.0)
 
     def _fold_phase(prof: np.ndarray, offset0: int, period: float, n_bins: int = 200) -> tuple[float, float]:
         coords = np.arange(len(prof), dtype=np.float64) + float(offset0)
@@ -1371,7 +1783,10 @@ class CleanRoomLeadDecoder:
         ckpt = _load_cleanroom_checkpoint(self.weight_path)
         sd = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
         arch = _normalize_ckpt_arch(ckpt.get("arch", "")) if isinstance(ckpt, dict) else ""
-        self.is_gridformer_v7 = arch == "ECGParseGridFormerV7"
+        self.is_directgrid_v10 = arch == "ECGParseDirectGridNetV10"
+        self.is_gridformer_v9 = arch == "ECGParseGridFormerV9"
+        self.is_gridformer_v8 = arch == "ECGParseGridFormerV8"
+        self.is_gridformer_v7 = self.is_directgrid_v10 or self.is_gridformer_v9 or self.is_gridformer_v8 or (arch == "ECGParseGridFormerV7")
         self.is_gridformer_v6 = self.is_gridformer_v7 or (arch == "ECGParseGridFormerV6") or ("s4_shift.p1_col_out.3.weight" in sd)
         self.is_page_gridformer_v1 = (not self.is_gridformer_v6) and ((arch == "ECGParsePageGridFormerV1") or ("aux_hm4_head.1.weight" in sd))
         self.is_gridformer_v3 = self.is_gridformer_v6 or ((not self.is_page_gridformer_v1) and ((arch == "ECGParseGridFormerV3") or ("grid_tokenizer.fuse.0.block.0.weight" in sd)))
@@ -1383,8 +1798,6 @@ class CleanRoomLeadDecoder:
         self.is_grid_ref_v8 = False
         self.use_v7b_prealign = False
         if self.is_gridformer_v7:
-            from ecg_pipeline.cleanroom.gridformer_v7 import ECGParseGridFormerV7
-
             cfg_v7 = dict(ckpt.get("config", {})) if isinstance(ckpt, dict) else {}
             self.in_chans = int(cfg_v7.get("in_chans", 8))
             self.is_grid_locked = False
@@ -1399,7 +1812,7 @@ class CleanRoomLeadDecoder:
             self.px_per_mm_y = float(self.crop_h) / self.span_y_mm
             fc_v7 = cfg_v7.get("fine_ch", (24, 32))
             self.has_refine_1d = bool(cfg_v7.get("use_refine_1d", self.has_refine_1d))
-            self.model = ECGParseGridFormerV7(
+            v7_common_kw: dict[str, Any] = dict(
                 pretrained=False,
                 in_chans=self.in_chans,
                 backbone=str(cfg_v7.get("backbone", "convnext_base")),
@@ -1417,10 +1830,54 @@ class CleanRoomLeadDecoder:
                 max_dy_mm=float(cfg_v7.get("max_dy_mm", 1.20)),
                 rx_div_fine=int(cfg_v7.get("rx_div_fine", 12)),
             )
+            if self.is_directgrid_v10:
+                from ecg_pipeline.cleanroom.directgrid_v10 import ECGParseDirectGridNetV10
+
+                b1_ch = cfg_v7.get("branch1_ch", (32, 64, 128, 256))
+                self.model = ECGParseDirectGridNetV10(
+                    pretrained=False,
+                    in_chans=self.in_chans,
+                    backbone=str(cfg_v7.get("backbone", "convnext_base")),
+                    tf_depth=str(cfg_v7.get("tf_depth", "deep")),
+                    branch1_ch=(int(b1_ch[0]), int(b1_ch[1]), int(b1_ch[2]), int(b1_ch[3])),
+                    s1_dim=int(cfg_v7.get("s1_dim", 32)),
+                    use_refine_1d=self.has_refine_1d,
+                    span_x_mm=self.span_x_mm,
+                    span_y_mm=self.span_y_mm,
+                )
+            elif self.is_gridformer_v9:
+                from ecg_pipeline.cleanroom.gridformer_v9 import ECGParseGridFormerV9
+
+                self.model = ECGParseGridFormerV9(
+                    pretrained=False,
+                    in_chans=self.in_chans,
+                    backbone=str(cfg_v7.get("backbone", "convnext_base")),
+                    tf_depth=str(cfg_v7.get("tf_depth", "deep")),
+                    fine_ch=(int(fc_v7[0]), int(fc_v7[1])),
+                    s1_dim=int(cfg_v7.get("s1_dim", 32)),
+                    use_refine_1d=self.has_refine_1d,
+                    span_x_mm=self.span_x_mm,
+                    span_y_mm=self.span_y_mm,
+                )
+            elif self.is_gridformer_v8:
+                from ecg_pipeline.cleanroom.gridformer_v8 import ECGParseGridFormerV8
+
+                self.model = ECGParseGridFormerV8(**v7_common_kw, xrow_depth=int(cfg_v7.get("xrow_depth", 2)))
+            else:
+                from ecg_pipeline.cleanroom.gridformer_v7 import ECGParseGridFormerV7
+
+                use_ach = bool(cfg_v7.get("use_achrom_thermal", False)) or ("achrom_s1_proj.0.block.0.weight" in sd)
+                exact_p2 = bool(cfg_v7.get("exact_5mm_p2_quad", False))
+                self.model = ECGParseGridFormerV7(
+                    **v7_common_kw,
+                    use_achrom_thermal=use_ach,
+                    exact_5mm_p2_quad=exact_p2,
+                )
             self.use_flip_tta = True if use_flip_tta is None else bool(use_flip_tta)
-            if self.device.type in ("mps", "cpu"):
+            if self.device.type in ("mps", "cpu") and (not self.is_gridformer_v8):
                 # 800x1600 ConvNeXt/SwinV2 at B>1 spikes CPU im2col RAM (~12+ GB) and thrashes L3 cache
                 # (~2x slower on CPU than B=1); B=1 is bit-exact (0 BatchNorm).
+                # (GridFormerV8 runs lean_chunk_k1=True internally so peak RAM stays identical to B=1!)
                 self.batch_size = min(self.batch_size, 1)
         elif self.is_gridformer_v6:
             self.in_chans = int(ckpt.get("inChans", 8)) if isinstance(ckpt, dict) else 8
@@ -1748,11 +2205,13 @@ class CleanRoomLeadDecoder:
         ncc_cache: dict[tuple[int, bool], tuple[torch.Tensor, torch.Tensor, torch.Tensor]] | None = None,
         q1_cache: dict[tuple[int, bool], torch.Tensor] | None = None,
         consume_shared_cache: bool = False,
+        col_groups: list[tuple[list[int], list[float], float]] | None = None,
     ) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
         """Decode a batch of RGB crops -> list of (sig_1250_uv, conf_1250, y_sub_active_px)."""
         H, W, L, pad = self.crop_h, self.crop_w, self.active_w, self.pad_x
         px_y = self.px_per_mm_y
-        results: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+        results_by_idx: list[tuple[np.ndarray, np.ndarray, np.ndarray] | None] = [None] * len(crops_rgb)
+        tall_by_idx: list[bool] = [False] * len(crops_rgb)
         self.last_batch_tall_rescued = []
 
         half_allowed_mm = min(39.0, max(12.0, row_step_mm - 6.0))
@@ -1765,12 +2224,22 @@ class CleanRoomLeadDecoder:
         )
         ys_full_idx = np.arange(H, dtype=np.float32)[:, None]
 
-        for i0 in range(0, len(crops_rgb), self.batch_size):
-            chunk = crops_rgb[i0 : i0 + self.batch_size]
-            rg_chunk = ref_grids[i0 : i0 + self.batch_size] if ref_grids is not None else [zero_grid] * len(chunk)
-            rgd_chunk = ref_grids_dual[i0 : i0 + self.batch_size] if ref_grids_dual is not None else [zero_dual] * len(chunk)
-            xs_chunk = crop_x_starts_px[i0 : i0 + self.batch_size] if use_dynamic_anchor and crop_x_starts_px is not None else [float(pad)] * len(chunk)
-            yb_chunk = crop_y_bases_px[i0 : i0 + self.batch_size] if use_dynamic_anchor and crop_y_bases_px is not None else [float(H) / 2.0] * len(chunk)
+        if self.is_gridformer_v8 and col_groups is not None:
+            batch_plans: list[tuple[int, list[int], list[float] | None]] = [
+                (g_idx, grp_idxs, grp_ys) for g_idx, (grp_idxs, grp_ys, _) in enumerate(col_groups)
+            ]
+        else:
+            batch_plans = [
+                (i0, list(range(i0, min(len(crops_rgb), i0 + self.batch_size))), None)
+                for i0 in range(0, len(crops_rgb), self.batch_size)
+            ]
+
+        for i0, batch_idxs, grp_ys in batch_plans:
+            chunk = [crops_rgb[idx] for idx in batch_idxs]
+            rg_chunk = [ref_grids[idx] for idx in batch_idxs] if ref_grids is not None else [zero_grid] * len(chunk)
+            rgd_chunk = [ref_grids_dual[idx] for idx in batch_idxs] if ref_grids_dual is not None else [zero_dual] * len(chunk)
+            xs_chunk = [crop_x_starts_px[idx] for idx in batch_idxs] if use_dynamic_anchor and crop_x_starts_px is not None else [float(pad)] * len(chunk)
+            yb_chunk = [crop_y_bases_px[idx] for idx in batch_idxs] if use_dynamic_anchor and crop_y_bases_px is not None else [float(H) / 2.0] * len(chunk)
             if self.in_chans == 8:
                 items_8 = []
                 for c, (r5, r1, rdiv), yb_c in zip(chunk, rgd_chunk, yb_chunk):
@@ -1843,7 +2312,11 @@ class CleanRoomLeadDecoder:
                 per_crop_bounds = [(y_min_ok, y_max_ok)] * len(chunk)
 
             supports_v6_v7_fast = bool(self.is_gridformer_v7 or self.is_gridformer_v6)
-            use_fast_rescue = bool(supports_v6_v7_fast and self.enable_tall_qrs_rescue and self.has_refine_1d)
+            use_fast_rescue = bool(
+                supports_v6_v7_fast
+                and self.enable_tall_qrs_rescue
+                and self.has_refine_1d
+            )
             cache_dtype = torch.bfloat16 if self.device.type in ("mps", "cuda") else torch.float32
             chunk_has_dividers: bool | None = (
                 any(bool(np.any(rdiv)) for (_, _, rdiv) in rgd_chunk)
@@ -1862,6 +2335,19 @@ class CleanRoomLeadDecoder:
                 r5_n = x_in[:, 5:6] if x_in.shape[1] >= 6 else torch.zeros_like(x_in[:, 0:1])
                 r1_n = x_in[:, 6:7] if x_in.shape[1] >= 7 else torch.zeros_like(x_in[:, 0:1])
                 rd_n = x_in[:, 7:8] if x_in.shape[1] >= 8 else torch.zeros_like(x_in[:, 0:1])
+                if self.is_gridformer_v8 and x_in.shape[0] > 1 and self.device.type in ("mps", "cpu"):
+                    raw_l, div_l, hg_l = [], [], []
+                    for r_i in range(int(x_in.shape[0])):
+                        sl = slice(r_i, r_i + 1)
+                        rn_i, dn_i, hn_i = self.model.grid_tokenizer.compute_raw_ncc(
+                            rgb_n[sl], r5_n[sl], r1_n[sl], rd_n[sl], has_dividers=chunk_has_dividers
+                        )
+                        raw_l.append(rn_i.to(device="cpu", dtype=cache_dtype))
+                        div_l.append(dn_i.to(device="cpu", dtype=cache_dtype))
+                        hg_l.append(hn_i.to(device="cpu", dtype=torch.float32))
+                    cached_t = (torch.cat(raw_l, dim=0), torch.cat(div_l, dim=0), torch.cat(hg_l, dim=0))
+                    ncc_cache[ckey] = cached_t
+                    return cached_t
                 raw_n, div_n, hg_n = self.model.grid_tokenizer.compute_raw_ncc(
                     rgb_n, r5_n, r1_n, rd_n, has_dividers=chunk_has_dividers
                 )
@@ -1892,17 +2378,35 @@ class CleanRoomLeadDecoder:
                 else:
                     r5_n = x_in[:, 5:6] if x_in.shape[1] >= 6 else torch.zeros_like(x_in[:, 0:1])
                     hg_n = (r5_n.abs().amax(dim=(1, 2, 3), keepdim=True) > 0.05).float()
+                if self.is_gridformer_v8 and x_in.shape[0] > 1 and self.device.type in ("mps", "cpu"):
+                    q1_l = [
+                        s4_mod.compute_pass1_q1(rgb_n[r_i : r_i + 1], hg_n[r_i : r_i + 1]).to(
+                            device="cpu", dtype=cache_dtype
+                        )
+                        for r_i in range(int(x_in.shape[0]))
+                    ]
+                    q1_cpu = torch.cat(q1_l, dim=0)
+                    q1_cache[ckey] = q1_cpu
+                    return q1_cpu
                 q1_n = s4_mod.compute_pass1_q1(rgb_n, hg_n)
                 q1_cache[ckey] = q1_n.to(device="cpu", dtype=cache_dtype)
                 return q1_n
 
             rescue_orig_ctx: dict[str, torch.Tensor] | None = None
             rescue_flip_ctx: dict[str, torch.Tensor] | None = None
+            v8_row_y_t: torch.Tensor | None = (
+                torch.tensor(grp_ys, dtype=torch.float32, device=self.device).view(1, len(grp_ys), 1)
+                if (self.is_gridformer_v8 and grp_ys is not None)
+                else None
+            )
             with torch.autocast(self.device.type, dtype=torch.bfloat16, enabled=(self.device.type in ("mps", "cuda"))):
                 fwd_extra: dict[str, Any] = {}
                 if supports_v6_v7_fast:
                     fwd_extra["include_aux"] = False
                     fwd_extra["has_dividers"] = chunk_has_dividers
+                    if self.is_gridformer_v8 and grp_ys is not None:
+                        fwd_extra["col_k"] = len(grp_ys)
+                        fwd_extra["row_y_norm"] = v8_row_y_t
                     if use_fast_rescue:
                         fwd_extra["return_refine_features"] = True
                     pre_ncc = _get_or_compute_ncc(x, False)
@@ -1935,6 +2439,9 @@ class CleanRoomLeadDecoder:
                     if supports_v6_v7_fast:
                         fwd_extra_f["include_aux"] = False
                         fwd_extra_f["has_dividers"] = chunk_has_dividers
+                        if self.is_gridformer_v8 and grp_ys is not None:
+                            fwd_extra_f["col_k"] = len(grp_ys)
+                            fwd_extra_f["row_y_norm"] = v8_row_y_t
                         if use_fast_rescue:
                             fwd_extra_f["return_refine_features"] = True
                         pre_ncc_f = _get_or_compute_ncc(xf, True)
@@ -2039,7 +2546,25 @@ class CleanRoomLeadDecoder:
                             ):
                                 if rescue_orig_ctx is not None and (not self.use_flip_tta or rescue_flip_ctx is not None):
                                     # Fast exact rescue: d0 & heatmap_logits are invariant to hm_mask, so re-run ONLY refine_from_features!
-                                    def _run_cached_refine(ctx: dict[str, torch.Tensor], mask_t: torch.Tensor) -> torch.Tensor:
+                                    def _run_cached_refine(ctx: dict[str, torch.Tensor], mask_t: torch.Tensor, *, is_flip: bool = False) -> torch.Tensor:
+                                        if self.is_gridformer_v8 and grp_ys is not None and len(grp_ys) > 1 and hm_mask_batch is not None:
+                                            grp_mask = (torch.flip(hm_mask_batch, dims=[-1]) if is_flip else hm_mask_batch).clone()
+                                            grp_mask[b] = mask_t[0]
+                                            rkw_g: dict[str, Any] = {
+                                                "y_min_ok": y_min_b,
+                                                "y_max_ok": y_max_b,
+                                                "hm_mask": grp_mask,
+                                                "col_k": len(grp_ys),
+                                                "row_y_norm": v8_row_y_t,
+                                            }
+                                            if "ref5_col" in ctx:
+                                                rkw_g["ref5_col"] = ctx["ref5_col"]
+                                            if "ref1_col" in ctx:
+                                                rkw_g["ref1_col"] = ctx["ref1_col"]
+                                            _, y_rg = self.model.refine_from_features(
+                                                ctx["d0"], ctx["hm"], ctx["ref_div_col"], **rkw_g
+                                            )
+                                            return y_rg[b : b + 1].float()
                                         rkw: dict[str, Any] = {
                                             "y_min_ok": y_min_b,
                                             "y_max_ok": y_max_b,
@@ -2057,23 +2582,50 @@ class CleanRoomLeadDecoder:
                                         )
                                         return y_r.float()
 
-                                    yr_u = _run_cached_refine(rescue_orig_ctx, hm_mask_t)
+                                    yr_u = _run_cached_refine(rescue_orig_ctx, hm_mask_t, is_flip=False)
                                     if self.use_flip_tta and rescue_flip_ctx is not None:
-                                        yr_uf = _run_cached_refine(rescue_flip_ctx, torch.flip(hm_mask_t, dims=[-1]))
+                                        yr_uf = _run_cached_refine(rescue_flip_ctx, torch.flip(hm_mask_t, dims=[-1]), is_flip=True)
                                         yr_u = 0.5 * (yr_u + torch.flip(yr_uf, dims=[-1]))
                                 else:
-                                    # Always clone single-crop slice to avoid non-zero storage_offset bugs on Apple MPS.
-                                    xb = x[b : b + 1].contiguous().clone()
-                                    out_u = self.model(xb, y_min_ok=y_min_b, y_max_ok=y_max_b, hm_mask=hm_mask_t)
-                                    yr_u = out_u["y_refined"].float()
-                                    if self.use_flip_tta:
-                                        out_uf = self.model(
-                                            torch.flip(xb, dims=[-1]),
+                                    if self.is_gridformer_v8 and grp_ys is not None and len(grp_ys) > 1 and hm_mask_batch is not None:
+                                        grp_mask_u = hm_mask_batch.clone()
+                                        grp_mask_u[b] = hm_mask_t[0]
+                                        out_u = self.model(
+                                            x,
                                             y_min_ok=y_min_b,
                                             y_max_ok=y_max_b,
-                                            hm_mask=torch.flip(hm_mask_t, dims=[-1]),
+                                            hm_mask=grp_mask_u,
+                                            col_k=len(grp_ys),
+                                            row_y_norm=v8_row_y_t,
+                                            include_aux=False,
                                         )
-                                        yr_u = 0.5 * (yr_u + torch.flip(out_uf["y_refined"].float(), dims=[-1]))
+                                        yr_u = out_u["y_refined"][b : b + 1].float()
+                                        if self.use_flip_tta:
+                                            grp_mask_uf = torch.flip(hm_mask_batch, dims=[-1]).clone()
+                                            grp_mask_uf[b] = torch.flip(hm_mask_t, dims=[-1])[0]
+                                            out_uf = self.model(
+                                                torch.flip(x, dims=[-1]),
+                                                y_min_ok=y_min_b,
+                                                y_max_ok=y_max_b,
+                                                hm_mask=grp_mask_uf,
+                                                col_k=len(grp_ys),
+                                                row_y_norm=v8_row_y_t,
+                                                include_aux=False,
+                                            )
+                                            yr_u = 0.5 * (yr_u + torch.flip(out_uf["y_refined"][b : b + 1].float(), dims=[-1]))
+                                    else:
+                                        # Always clone single-crop slice to avoid non-zero storage_offset bugs on Apple MPS.
+                                        xb = x[b : b + 1].contiguous().clone()
+                                        out_u = self.model(xb, y_min_ok=y_min_b, y_max_ok=y_max_b, hm_mask=hm_mask_t)
+                                        yr_u = out_u["y_refined"].float()
+                                        if self.use_flip_tta:
+                                            out_uf = self.model(
+                                                torch.flip(xb, dims=[-1]),
+                                                y_min_ok=y_min_b,
+                                                y_max_ok=y_max_b,
+                                                hm_mask=torch.flip(hm_mask_t, dims=[-1]),
+                                            )
+                                            yr_u = 0.5 * (yr_u + torch.flip(out_uf["y_refined"].float(), dims=[-1]))
                             y_cand = yr_u[0, roi_offset : roi_offset + roi_len].cpu().numpy().astype(np.float64)
                             y_sub_new = np.where(rescued_cols, y_cand, y_sub)
                             if self.enable_extremum_preservation:
@@ -2088,7 +2640,7 @@ class CleanRoomLeadDecoder:
                             tall_rescued = True
                             y_sub = y_sub_new
                             prob = prob_u
-                self.last_batch_tall_rescued.append(tall_rescued)
+                tall_by_idx[batch_idxs[b]] = tall_rescued
                 # Suppress ONLY true isolated 1-sample glitch jumps (never clip sharp 2-3 sample QRS R-peaks!)
                 if len(y_sub) >= 3:
                     d_prev = np.abs(y_sub[1:-1] - y_sub[:-2])
@@ -2158,9 +2710,61 @@ class CleanRoomLeadDecoder:
                             conf_1250 = np.zeros(1250, dtype=np.float64)
                     y_sub_out = y_sub
 
-                results.append((sig_1250, conf_1250, y_sub_out))
-            del rescue_orig_ctx, rescue_flip_ctx
-        return results
+                results_by_idx[batch_idxs[b]] = (sig_1250, conf_1250, y_sub_out)
+            del rescue_orig_ctx, rescue_flip_ctx, x, hm_mask_batch, hm_t, vis_t, yref_t
+            if self.device.type == "mps" and self.is_gridformer_v8:
+                torch.mps.empty_cache()
+        self.last_batch_tall_rescued = tall_by_idx
+        return [r for r in results_by_idx if r is not None]
+
+
+def _group_chunks_into_columns(
+    det: Any,
+    chunk_specs: list[tuple[int, int, float]],
+    *,
+    tol_mm: float = 4.0,
+) -> list[tuple[list[int], list[float], float]]:
+    """Cluster chunk indices into simultaneous vertical ECG columns sorted top-to-bottom.
+
+    Returns list of `(chunk_indices, row_y_norm_list, median_x0_mm)` sorted left-to-right.
+    Works universally across `3x4+1R` (K=4), `3x4+3R` (K=6), `6x2` / `Cabrera 6x2` (K=6),
+    `12x1` (K=12), and single-strip (K=1) layouts.
+    """
+    px_x = max(1e-6, float(det.px_per_mm_x))
+    px_y = max(1e-6, float(det.px_per_mm_y))
+    items: list[tuple[float, float, int]] = []
+    for idx_c, (p_idx, _k, x0_px) in enumerate(chunk_specs):
+        p = det.panels[p_idx]
+        items.append((float(x0_px) / px_x, float(p.y_baseline_px) / px_y, idx_c))
+    items.sort(key=lambda t: (t[0], t[1], t[2]))
+
+    clusters: list[list[tuple[float, float, int]]] = []
+    for x0_mm, y_mm, idx_c in items:
+        placed = False
+        for cl in clusters:
+            med_x = float(np.median([it[0] for it in cl]))
+            if abs(x0_mm - med_x) <= tol_mm:
+                cl.append((x0_mm, y_mm, idx_c))
+                placed = True
+                break
+        if not placed:
+            clusters.append([(x0_mm, y_mm, idx_c)])
+
+    out: list[tuple[list[int], list[float], float]] = []
+    for cl in clusters:
+        cl.sort(key=lambda t: (t[1], t[2]))
+        med_x = float(np.median([it[0] for it in cl]))
+        idxs = [it[2] for it in cl]
+        ys = [it[1] for it in cl]
+        if len(ys) <= 1:
+            yn = [0.0] * len(ys)
+        else:
+            y_min, y_max = min(ys), max(ys)
+            span = max(1.0, y_max - y_min)
+            yn = [2.0 * (y - y_min) / span - 1.0 for y in ys]
+        out.append((idxs, yn, med_x))
+    out.sort(key=lambda g: g[2])
+    return out
 
 
 def _bilateral_1d_x_weighted(
@@ -2296,7 +2900,8 @@ class CleanRoomCropPhaseAligner:
         ckpt = _load_cleanroom_checkpoint(self.weight_path)
         sd = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else (ckpt["model"] if isinstance(ckpt, dict) and "model" in ckpt else ckpt)
         arch = _normalize_ckpt_arch(ckpt.get("arch", "")) if isinstance(ckpt, dict) else ""
-        self.is_grid_aligner_v10 = (arch in ("ecgparse_grid_aligner_v10", "ECGParseGridAlignerV10")) or ("p2_vtf_gate" in sd)
+        self.is_raw_grid_aligner_v13 = (arch in ("ecgparse_raw_grid_aligner_v13", "ECGParseRawGridAlignerV13")) or ("p2_axial.0.h_tf.norm1.weight" in sd)
+        self.is_grid_aligner_v10 = self.is_raw_grid_aligner_v13 or (arch in ("ecgparse_grid_aligner_v10", "ECGParseGridAlignerV10")) or ("p2_vtf_gate" in sd)
         self.is_grid_aligner_v9 = (not self.is_grid_aligner_v10) and ((arch == "ECGParseGridAlignerV9") or ("p2_head_xf.weight" in sd))
         self.is_dual_costvol_v8 = (not self.is_grid_aligner_v10) and (not self.is_grid_aligner_v9) and ((arch == "ECGParseDualCostVolAlignerV8") or ("proj_quad_x.block.0.weight" in sd))
         self.is_dual_costvol_v7c = (not self.is_grid_aligner_v10) and (not self.is_grid_aligner_v9) and (not self.is_dual_costvol_v8) and ((arch == "ECGParseDualCostVolAlignerV7c") or ("dy_col_proj.0.weight" in sd))
@@ -2304,11 +2909,47 @@ class CleanRoomCropPhaseAligner:
         self.is_dual_costvol_v7 = self.is_grid_aligner_v10 or self.is_grid_aligner_v9 or self.is_dual_costvol_v8 or self.is_dual_costvol_v7c or self.is_dual_costvol_v7b or (arch == "ECGParseDualCostVolAlignerV7") or ("proj_div.block.0.weight" in sd)
         self.is_costvol_v3 = (not self.is_dual_costvol_v7) and ((arch == "ECGParseCostVolumeGridAlignerV3") or ("proj_ncc_v1.block.0.weight" in sd))
         self.is_costvol = (not self.is_dual_costvol_v7) and (self.is_costvol_v3 or (arch == "ECGParseCostVolumeGridAligner") or ("proj_ncc_x2.block.0.weight" in sd))
-        # V7b, V8, V9 & V10 default to pure-dx (apply_dy=False); override with aligner_apply_dy=True to also apply dy
+        # V7b, V8, V9, V10 & V13 default to pure-dx (apply_dy=False); override with aligner_apply_dy=True to also apply dy
         self.apply_dy = (False if (self.is_grid_aligner_v10 or self.is_grid_aligner_v9 or self.is_dual_costvol_v7b or self.is_dual_costvol_v8) else True) if apply_dy is None else bool(apply_dy)
         self.flow_h = FLOW_V10_H if self.is_grid_aligner_v10 else (FLOW_V9_H if self.is_grid_aligner_v9 else (FLOW_V8_H if self.is_dual_costvol_v8 else (FLOW_V7C_H if self.is_dual_costvol_v7c else FLOW_V7_H)))
         self.flow_w = FLOW_V10_W if self.is_grid_aligner_v10 else (FLOW_V9_W if self.is_grid_aligner_v9 else (FLOW_V8_W if self.is_dual_costvol_v8 else (FLOW_V7C_W if self.is_dual_costvol_v7c else FLOW_V7_W)))
-        if self.is_grid_aligner_v10:
+        if self.is_raw_grid_aligner_v13:
+            from ecg_pipeline.cleanroom.raw_grid_aligner_v13 import (
+                ECGParseRawGridAlignerV13,
+                RAW_ALIGN_V13_H,
+                RAW_ALIGN_V13_SPAN_X_MM,
+                RAW_ALIGN_V13_SPAN_Y_MM,
+                RAW_ALIGN_V13_W,
+            )
+
+            cfg_v13 = dict(ckpt.get("config", {})) if isinstance(ckpt, dict) else {}
+            self.aligner_arch = "ECGParseRawGridAlignerV13"
+            self.out_chans = 2
+            self.has_vernier = True
+            self.crop_h = int(ckpt.get("cropH", RAW_ALIGN_V13_H)) if isinstance(ckpt, dict) else RAW_ALIGN_V13_H
+            self.crop_w = int(ckpt.get("cropW", RAW_ALIGN_V13_W)) if isinstance(ckpt, dict) else RAW_ALIGN_V13_W
+            self.flow_h = max(8, self.crop_h // 8)
+            self.flow_w = max(32, self.crop_w // 4)
+            self.span_x_mm_model = float(cfg_v13.get("span_x_mm", ckpt.get("spanXmm", RAW_ALIGN_V13_SPAN_X_MM) if isinstance(ckpt, dict) else RAW_ALIGN_V13_SPAN_X_MM))
+            self.span_y_mm_model = float(cfg_v13.get("span_y_mm", ckpt.get("spanYmm", RAW_ALIGN_V13_SPAN_Y_MM) if isinstance(ckpt, dict) else RAW_ALIGN_V13_SPAN_Y_MM))
+            self.batch_size = 1
+            self.model: torch.nn.Module = ECGParseRawGridAlignerV13(
+                span_x_mm=self.span_x_mm_model,
+                span_y_mm=self.span_y_mm_model,
+                p1_rx=int(cfg_v13.get("p1_rx", 10)),
+                p1_ry=int(cfg_v13.get("p1_ry", 4)),
+                p2_rx=int(cfg_v13.get("p2_rx", 5)),
+                p2_ry=int(cfg_v13.get("p2_ry", 2)),
+                max_coarse_dx_mm=float(cfg_v13.get("max_coarse_dx_mm", 2.40)),
+                max_coarse_dy_mm=float(cfg_v13.get("max_coarse_dy_mm", 1.50)),
+                max_fine_dx_mm=float(cfg_v13.get("max_fine_dx_mm", 0.55)),
+                max_fine_dy_mm=float(cfg_v13.get("max_fine_dy_mm", 0.35)),
+                max_dx_mm=float(cfg_v13.get("max_dx_mm", 2.65)),
+                max_dy_mm=float(cfg_v13.get("max_dy_mm", 1.65)),
+                p1_axial_layers=int(cfg_v13.get("p1_axial_layers", 3)),
+                p2_axial_layers=int(cfg_v13.get("p2_axial_layers", 4)),
+            )
+        elif self.is_grid_aligner_v10:
             self.aligner_arch = "ECGParseGridAlignerV10"
             self.out_chans = 2
             self.has_vernier = True
@@ -2336,6 +2977,7 @@ class CleanRoomCropPhaseAligner:
                 max_dy_mm=float(ckpt.get("maxDyMm", 1.55)) if isinstance(ckpt, dict) else 1.55,
                 p1_res_2d_amp_mm=float(ckpt.get("p1Res2dAmpMm", 0.50)) if isinstance(ckpt, dict) else 0.50,
                 p2_res_2d_amp_mm=float(ckpt.get("p2Res2dAmpMm", 0.50)) if isinstance(ckpt, dict) else 0.50,
+                use_achrom_thermal=(bool(ckpt.get("useAchromThermal", False)) if isinstance(ckpt, dict) else False) or ("p2_achrom_proj.2.weight" in sd),
             )
         elif self.is_grid_aligner_v9:
             self.aligner_arch = "ECGParseGridAlignerV9"
@@ -3709,17 +4351,22 @@ ENSEMBLE_SECONDARY_WEIGHT: float = 0.40
 def combine_two_decoder_ensemble_uv(
     leads_primary_uv: dict[str, np.ndarray],
     leads_secondary_uv: dict[str, np.ndarray],
+    *,
+    primary_weight: float = ENSEMBLE_PRIMARY_WEIGHT,
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
-    """Combine primary (V2e) and secondary (ConvNeXt) 12-lead signals using the exact
-    existing repo 60/40 ensemble rule (`scripts/eval_iter29_costvol_v3.py` ..
-    `scripts/eval_iter34_fr_off.py`):
+    """Combine primary and secondary 12-lead signals using weighted finite-fallback blending
+    (default 60/40 per `ENSEMBLE_PRIMARY_WEIGHT`, configurable via `primary_weight` in (0, 1)):
 
         both = np.isfinite(a) & np.isfinite(b)
-        ens_uv[ld] = np.where(both, 0.60 * a + 0.40 * b, np.where(np.isfinite(a), a, b))
+        ens_uv[ld] = np.where(both, w_p * a + (1 - w_p) * b, np.where(np.isfinite(a), a, b))
 
     Returns `(combined_leads_uv, abs_disagreement_uv)` where `abs_disagreement_uv[ld]`
     is `|a - b|` where both are finite and `NaN` otherwise (diagnostic telemetry only).
     """
+    w_p = float(primary_weight)
+    if not (0.0 < w_p < 1.0):
+        raise ValueError(f"primary_weight must be strictly in (0, 1), got {w_p}")
+    w_s = 1.0 - w_p
     combined: dict[str, np.ndarray] = {}
     disagreement: dict[str, np.ndarray] = {}
     for ld in ALL_12_LEADS:
@@ -3728,7 +4375,7 @@ def combine_two_decoder_ensemble_uv(
         both = np.isfinite(a) & np.isfinite(b)
         combined[ld] = np.where(
             both,
-            ENSEMBLE_PRIMARY_WEIGHT * a + ENSEMBLE_SECONDARY_WEIGHT * b,
+            w_p * a + w_s * b,
             np.where(np.isfinite(a), a, b),
         )
         disagreement[ld] = np.where(both, np.abs(a - b), np.nan)
@@ -4047,20 +4694,37 @@ class ECGParseCleanRoomDigitizer:
         secondary_decoder_use_flip_tta: bool | None = None,
         decoder_batch_size: int | None = None,
         quality: str | None = None,
+        rectifier_v6_tps_smoothing: float = 120.0,
+        enable_v6_planar_duallock: bool = False,
+        ensemble_primary_weight: float = ENSEMBLE_PRIMARY_WEIGHT,
     ) -> None:
+        w_ep = float(ensemble_primary_weight)
+        if not (0.0 < w_ep < 1.0):
+            raise ValueError(f"ensemble_primary_weight must be strictly in (0, 1), got {w_ep}")
+        self.ensemble_primary_weight = w_ep
+        self.ensemble_secondary_weight = 1.0 - w_ep
         if quality is not None:
-            preset = resolve_public_mit_weights(quality)
-            if rectifier_weights is None:
-                rectifier_weights = preset["rectifier"]
-            if crop_aligner_weights is None:
-                crop_aligner_weights = preset["crop_aligner"]
-            if decoder_weights is None:
-                decoder_weights = preset["decoder"]
-            if secondary_decoder_weights is None and preset["secondary_decoder"] is not None:
-                secondary_decoder_weights = preset["secondary_decoder"]
+            need_preset = (
+                rectifier_weights is None
+                or crop_aligner_weights is None
+                or decoder_weights is None
+                or (quality == "flagship" and secondary_decoder_weights is None)
+            )
+            if need_preset:
+                preset = resolve_public_mit_weights(quality)
+                if rectifier_weights is None:
+                    rectifier_weights = preset["rectifier"]
+                if crop_aligner_weights is None:
+                    crop_aligner_weights = preset["crop_aligner"]
+                if decoder_weights is None:
+                    decoder_weights = preset["decoder"]
+                if secondary_decoder_weights is None and preset["secondary_decoder"] is not None:
+                    secondary_decoder_weights = preset["secondary_decoder"]
             if aligner_bilat_dx_mm == 0.0:
-                aligner_bilat_dx_mm = PUBLIC_MIT_V06_BILAT_DX_MM
-                aligner_bilat_range_mm = PUBLIC_MIT_V06_BILAT_RANGE_MM
+                aligner_bilat_dx_mm = PUBLIC_MIT_V10_BILAT_DX_MM
+                aligner_bilat_range_mm = PUBLIC_MIT_V10_BILAT_RANGE_MM
+            if decoder_use_flip_tta is None:
+                decoder_use_flip_tta = False
         self.quality_preset = quality or ("flagship" if secondary_decoder_weights is not None else "fast")
         if page_grid_refiner_mode not in ("both", "dy_only"):
             raise ValueError(
@@ -4070,7 +4734,16 @@ class ECGParseCleanRoomDigitizer:
         self.force_exact_rectified_scale = bool(force_exact_rectified_scale)
         self.force_decoder_use_aligner = bool(force_decoder_use_aligner)
         self.disable_decoder_s4_shift = bool(disable_decoder_s4_shift)
-        self.rectifier = CleanRoomGridRectifier(rectifier_weights, device=device) if use_rectifier else None
+        self.rectifier = (
+            CleanRoomGridRectifier(
+                rectifier_weights,
+                device=device,
+                v6_tps_smoothing=float(rectifier_v6_tps_smoothing),
+                enable_v6_planar_duallock=bool(enable_v6_planar_duallock),
+            )
+            if use_rectifier
+            else None
+        )
         self.page_grid_refiner: CleanRoomPageGridRefiner | None = (
             CleanRoomPageGridRefiner(page_grid_refiner_weights, device=device)
             if page_grid_refiner_weights is not None
@@ -4112,7 +4785,7 @@ class ECGParseCleanRoomDigitizer:
                     self.secondary_decoder.use_v7b_prealign = True
         if self.disable_decoder_s4_shift:
             def _make_zero_s4_shift():
-                def _zero_s4_shift(ctx_s4, rgb, ref_div, feat_s4, has_grid, *, extra_feats=None, bypass=False):
+                def _zero_s4_shift(ctx_s4, rgb, ref_div, feat_s4, has_grid, *, extra_feats=None, bypass=False, **_kwargs):
                     b_s, _, h4_s, w4_s = feat_s4.shape
                     z = feat_s4.new_zeros((b_s, 1, h4_s, w4_s), dtype=torch.float32)
                     zy = feat_s4.new_zeros((b_s, 1, 1, w4_s), dtype=torch.float32)
@@ -4151,10 +4824,21 @@ class ECGParseCleanRoomDigitizer:
         if self.rectifier is not None and not skip_rectify:
             rect_res = self.rectifier.rectify(rgb, target_px_per_mm=8.0)
             work_rgb = rect_res.rectified_rgb
+            if self.decoder.device.type == "mps":
+                torch.mps.empty_cache()
 
-        # Self-correcting 4-way orientation verification + zero-duplicate-OCR geometry fallback
+        # Self-correcting 4-way orientation verification + zero-duplicate-OCR geometry fallback.
+        # Pass verified RectV5 physical scale (when >= 150 grid intersections were meshed) so dense 12x1
+        # layouts cannot suffer a 1D FFT harmonic hijack (bit-exact whenever FFT agrees within 5%).
         init_speed = float(paper_speed_mm_s) if paper_speed_mm_s is not None else 25.0
-        det, chosen_k = detect_universal_layout_with_orientation(work_rgb, paper_speed_mm_s=init_speed)
+        known_ppm = (
+            float(rect_res.px_per_mm)
+            if (rect_res is not None and rect_res.was_dewarped and rect_res.intersections_meshed >= 150 and rect_res.px_per_mm > 1.0)
+            else None
+        )
+        det, chosen_k = detect_universal_layout_with_orientation(
+            work_rgb, paper_speed_mm_s=init_speed, known_px_per_mm=known_ppm
+        )
         if chosen_k != 0:
             work_rgb = np.ascontiguousarray(np.rot90(work_rgb, k=chosen_k))
             if rect_res is not None and rect_res.rect_to_orig_x is not None and rect_res.rect_to_orig_y is not None:
@@ -4400,6 +5084,8 @@ class ECGParseCleanRoomDigitizer:
                 post_bilat_dx_mm=self.aligner_bilat_dx_mm,
                 post_bilat_range_mm=self.aligner_bilat_range_mm,
             )
+            if self.decoder.device.type == "mps":
+                torch.mps.empty_cache()
         elif use_aligner and self.crop_aligner is not None and preview_crops:
             gp_mm = (
                 (global_phase[0] / det.px_per_mm_x, global_phase[1] / det.px_per_mm_y)
@@ -4588,6 +5274,7 @@ class ECGParseCleanRoomDigitizer:
                 and abs(float(getattr(d1, "span_x_mm", 0.0)) - float(getattr(d2, "span_x_mm", 0.0))) < 1e-6
                 and abs(float(getattr(d1, "span_y_mm", 80.0)) - float(getattr(d2, "span_y_mm", 80.0))) < 1e-6
                 and bool(getattr(d1, "is_gridformer_v3", False)) == bool(getattr(d2, "is_gridformer_v3", False))
+                and bool(getattr(d1, "is_gridformer_v8", False)) == bool(getattr(d2, "is_gridformer_v8", False))
                 and bool(getattr(d1, "use_v7b_prealign", False)) == bool(getattr(d2, "use_v7b_prealign", False))
                 and bool(getattr(d1, "is_grid_ref_v8", False)) == bool(getattr(d2, "is_grid_ref_v8", False))
                 and bool(getattr(d1, "is_grid_locked", False)) == bool(getattr(d2, "is_grid_locked", False))
@@ -4691,14 +5378,18 @@ class ECGParseCleanRoomDigitizer:
             if shared_crops_cache is not None:
                 shared_crops_cache.clear()
             tall_rescued_leads.update(getattr(self, "_last_tall_rescued_leads", []))
-            leads_uv, disagreement_uv = combine_two_decoder_ensemble_uv(leads_uv, leads_b)
+            w_p = float(getattr(self, "ensemble_primary_weight", ENSEMBLE_PRIMARY_WEIGHT))
+            w_s = 1.0 - w_p
+            leads_uv, disagreement_uv = combine_two_decoder_ensemble_uv(
+                leads_uv, leads_b, primary_weight=w_p
+            )
             for ld in ALL_12_LEADS:
                 ca = np.asarray(confidence[ld], dtype=np.float64)
                 cb = np.asarray(conf_b[ld], dtype=np.float64)
                 both_c = np.isfinite(ca) & np.isfinite(cb)
                 confidence[ld] = np.where(
                     both_c,
-                    ENSEMBLE_PRIMARY_WEIGHT * ca + ENSEMBLE_SECONDARY_WEIGHT * cb,
+                    w_p * ca + w_s * cb,
                     np.where(np.isfinite(ca), ca, cb),
                 )
             if short_ii_uv is not None and short_ii_b is not None and len(short_ii_uv) == len(short_ii_b):
@@ -4707,7 +5398,7 @@ class ECGParseCleanRoomDigitizer:
                 both_s = np.isfinite(sa) & np.isfinite(sb)
                 short_ii_uv = np.where(
                     both_s,
-                    ENSEMBLE_PRIMARY_WEIGHT * sa + ENSEMBLE_SECONDARY_WEIGHT * sb,
+                    w_p * sa + w_s * sb,
                     np.where(np.isfinite(sa), sa, sb),
                 )
             elif short_ii_uv is None:
@@ -4729,9 +5420,9 @@ class ECGParseCleanRoomDigitizer:
                 "enabled": True,
                 "primaryDecoderWeights": self.decoder.weight_path.name,
                 "secondaryDecoderWeights": self.secondary_decoder.weight_path.name,
-                "primaryWeight": ENSEMBLE_PRIMARY_WEIGHT,
-                "secondaryWeight": ENSEMBLE_SECONDARY_WEIGHT,
-                "rule": "0.60_primary_0.40_secondary_finite_fallback",
+                "primaryWeight": round(w_p, 4),
+                "secondaryWeight": round(w_s, 4),
+                "rule": f"{w_p:.2f}_primary_{w_s:.2f}_secondary_finite_fallback",
                 "disagreementMedianUv": round(float(np.median(finite_diffs)), 2) if len(finite_diffs) > 0 else None,
                 "disagreementP95Uv": round(float(np.percentile(finite_diffs, 95)), 2) if len(finite_diffs) > 0 else None,
                 "maxLeadDisagreementP95Uv": max_lead_p95,
@@ -4831,6 +5522,8 @@ class ECGParseCleanRoomDigitizer:
         span_x_mm = float(getattr(decoder, "span_x_mm", 62.5 * (W / L))) if is_gf3 else 62.5 * (W / L)
         span_y_mm = float(getattr(decoder, "span_y_mm", 80.0))  # 80.0 mm (V1/V2/GF3) or 76.8 mm (V3/ConvNeXt)
         pad_x_mm = (span_x_mm - 62.5) / 2.0  # 0.75 mm (V2) or 3.75 mm (GF3)
+        is_gf8 = bool(getattr(decoder, "is_gridformer_v8", False))
+        col_groups_v8: list[tuple[list[int], list[float], float]] | None = None
         if prepared_crops_cache is not None and "crops_rgb" in prepared_crops_cache:
             crops_rgb = prepared_crops_cache["crops_rgb"]
             crops_ref_grid = prepared_crops_cache["crops_ref_grid"]
@@ -4838,7 +5531,17 @@ class ECGParseCleanRoomDigitizer:
             crop_x_starts_px = prepared_crops_cache["crop_x_starts_px"]
             crop_y_bases_px = prepared_crops_cache["crop_y_bases_px"]
             crop_meta = prepared_crops_cache["crop_meta"]
+            col_groups_v8 = prepared_crops_cache.get("col_groups_v8") if is_gf8 else None
+            if is_gf8 and col_groups_v8 is None:
+                col_groups_v8 = _group_chunks_into_columns(det, chunk_specs)
         else:
+            if is_gf8:
+                col_groups_v8 = _group_chunks_into_columns(det, chunk_specs)
+            idx_to_group_x0_mm: dict[int, float] = (
+                {idx_c: g_x0 for grp_idxs, _, g_x0 in col_groups_v8 for idx_c in grp_idxs}
+                if col_groups_v8 is not None
+                else {}
+            )
             zero_ref_grid = np.zeros((H, W), dtype=np.float32)
             gf3_ref5_zero: np.ndarray | None = None
             gf3_ref1_zero: np.ndarray | None = None
@@ -4862,9 +5565,14 @@ class ECGParseCleanRoomDigitizer:
                 p = det.panels[p_idx]
                 if is_gf3:
                     x0_eff_mm = (x0_px / float(det.px_per_mm_x)) + self.time_origin_offset_mm
+                    anchor_x0_mm = (
+                        idx_to_group_x0_mm[idx_c] + self.time_origin_offset_mm
+                        if idx_c in idx_to_group_x0_mm
+                        else x0_eff_mm
+                    )
                     y_base_mm = p.y_baseline_px / float(det.px_per_mm_y)
                     c_xl_mm, c_yt_mm, x_start_c, y_base_c, has_g_c = compute_zero_phase_crop_window(
-                        x0_eff_mm,
+                        anchor_x0_mm,
                         y_base_mm,
                         gp_mm_tuple,
                         span_x_mm=span_x_mm,
@@ -4873,6 +5581,10 @@ class ECGParseCleanRoomDigitizer:
                         px_per_mm_x=float(W) / span_x_mm,
                         px_per_mm_y=float(H) / span_y_mm,
                     )
+                    if idx_c in idx_to_group_x0_mm:
+                        # Lock c_xl_mm identically across all K rows in this column (0.0000 mm horizontal parity)
+                        # while preserving each row's exact individual active start x_start_c!
+                        x_start_c = float(np.clip((x0_eff_mm - c_xl_mm) * (float(W) / span_x_mm), 0.0, float(W - L)))
                     x_left_px = c_xl_mm * float(det.px_per_mm_x)
                     y_top_px = c_yt_mm * float(det.px_per_mm_y)
                     crop_x_starts_px.append(x_start_c)
@@ -5035,6 +5747,8 @@ class ECGParseCleanRoomDigitizer:
                 prepared_crops_cache["crop_x_starts_px"] = crop_x_starts_px
                 prepared_crops_cache["crop_y_bases_px"] = crop_y_bases_px
                 prepared_crops_cache["crop_meta"] = crop_meta
+                if col_groups_v8 is not None:
+                    prepared_crops_cache["col_groups_v8"] = col_groups_v8
 
         decode_kwargs: dict[str, Any] = {
             "gain_mm_mv": gain_mm_mv,
@@ -5043,6 +5757,7 @@ class ECGParseCleanRoomDigitizer:
             "ncc_cache": ncc_cache,
             "q1_cache": q1_cache,
             "consume_shared_cache": consume_shared_cache,
+            "col_groups": col_groups_v8,
         }
         if bool(getattr(decoder, "is_grid_ref_v8", False)):
             decode_kwargs["ref_grids_dual"] = crops_ref_dual

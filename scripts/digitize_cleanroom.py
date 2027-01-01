@@ -3,7 +3,7 @@
 Handles ANY clinical 12-lead ECG input without third-party neural repositories or Kaggle checkpoints:
   1. Native digital vector PDFs -> Pure-Python lossless path extractor (< 0.1 s, ~5 uV RMSE).
   2. Scanned PDFs, flatbed scans, curved/rotated phone photos in ANY layout
-     (3x4+1r, 3x4+3r, 6x2, Cabrera 6x2, 12x1) -> ECGParseGridRectifierV5 + GridAlignerV10.1 + GridFormerV7.2 (MIT).
+     (3x4+1r, 3x4+3r, 6x2, Cabrera 6x2, 12x1) -> ECGParseGridRectifierV6 + GridAlignerV10.1 + GridFormerV7.4 (MIT).
 
 Writes:
   - canonical-uv.csv, segments-500hz.csv, confidence.csv, uncertainty-500hz.csv
@@ -46,8 +46,8 @@ from ecg_pipeline.cleanroom.io_utils import (
     write_ecgparse_uncertainty_csv,
 )
 from ecg_pipeline.cleanroom.pipeline import (
-    PUBLIC_MIT_V07_BILAT_DX_MM,
-    PUBLIC_MIT_V07_BILAT_RANGE_MM,
+    PUBLIC_MIT_V10_BILAT_DX_MM,
+    PUBLIC_MIT_V10_BILAT_RANGE_MM,
     ECGParseCleanRoomDigitizer,
     resolve_public_mit_weights,
 )
@@ -144,7 +144,7 @@ def _build_digitizer(args: argparse.Namespace) -> ECGParseCleanRoomDigitizer:
         if resolved_quality in ("fast", "flagship") or (
             align_path is not None and ("v10" in align_path.name.lower() or "v9" in align_path.name.lower())
         ):
-            bilat_dx = PUBLIC_MIT_V07_BILAT_DX_MM
+            bilat_dx = PUBLIC_MIT_V10_BILAT_DX_MM
         else:
             bilat_dx = 0.0
 
@@ -423,8 +423,8 @@ def main() -> None:
         choices=["fast", "flagship"],
         default=None,
         help=(
-            "Optional v0.7.0 pure-MIT preset: 'fast' (default solo: RectV5 + GridAlignerV10.1 + "
-            "GFv7.2 ConvNeXt-Base, ~329 MiB) or 'flagship' (dual-backbone ensemble adding GFv7.2 "
+            "Optional v1.0.0 pure-MIT preset: 'fast' (default solo: RectV6 + GridAlignerV10.1 + "
+            "GFv7.4 ConvNeXt-Base, ~414 MiB) or 'flagship' (dual-backbone ensemble adding GFv7.4 "
             "SwinV2-Base, +205 MiB, for dual-backbone selective-QA disagreement)."
         ),
     )
@@ -437,7 +437,7 @@ def main() -> None:
     ap.add_argument(
         "--secondary-decoder-weights",
         default=None,
-        help="Optional explicit path to secondary lead decoder .pt for 2-backbone ensemble (e.g. GFv7.2 SwinV2-Base).",
+        help="Optional explicit path to secondary lead decoder .pt for 2-backbone ensemble (e.g. GFv7.4 SwinV2-Base).",
     )
     ap.add_argument(
         "--crop-aligner-weights",
@@ -453,7 +453,7 @@ def main() -> None:
     ap.add_argument(
         "--aligner-bilat-range-mm",
         type=float,
-        default=PUBLIC_MIT_V07_BILAT_RANGE_MM,
+        default=PUBLIC_MIT_V10_BILAT_RANGE_MM,
         help="Post-aligner 1D bilateral range sigma in mm (default 0.08).",
     )
     ap.add_argument(

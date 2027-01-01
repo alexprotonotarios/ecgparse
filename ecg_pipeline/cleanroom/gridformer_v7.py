@@ -48,6 +48,8 @@ from ecg_pipeline.cleanroom.models import (
     _ResGnBlock1D,
     _TransformerBlock1D,
     _UpGnBlock,
+    _extract_achrom_1mm_quad_s4,
+    _extract_achrom_s1,
     _extract_quad_v6_s4,
     _fixed_black_k_2ch,
     _sym_div_ncc_1d_x,
@@ -95,6 +97,8 @@ class _DualPassGridShift2DV7(nn.Module):
         max_dy_mm: float = 1.20,
         rx_div_fine: int = 12,
         shift_init_std: float = 0.012,
+        use_achrom_thermal: bool = False,
+        exact_5mm_p2_quad: bool = False,
     ) -> None:
         super().__init__()
         self.span_x_mm = float(span_x_mm)
@@ -106,6 +110,8 @@ class _DualPassGridShift2DV7(nn.Module):
         self.max_fine_dy_mm = float(max_fine_dy_mm)
         self.max_dy_mm = float(max_dy_mm)
         self.rx_div_fine = int(rx_div_fine)
+        self.use_achrom_thermal = bool(use_achrom_thermal)
+        self.exact_5mm_p2_quad = bool(exact_5mm_p2_quad)
 
         # Pass 1: coarse vertical Legendre [c0, c1, c2] + Black-K divider anchor Transformer
         self.q1_proj = nn.Sequential(
@@ -154,6 +160,22 @@ class _DualPassGridShift2DV7(nn.Module):
             _ConvGnSiLU(15 + cdiv_f_ch, 48, k=1, s=1, p=0, groups=8),
             _ConvGnSiLU(48, p2_mid, k=3, s=1, p=1, groups=8),
         )
+        if self.use_achrom_thermal:
+            # Cycle 34: Zero-initialized color-unmixed achromatic 1-mm thermal quadrature residual branches
+            # (100% bit-exact Step-0 warm-start from kept GFv7.2!)
+            self.p1_achrom_proj = nn.Sequential(
+                _ConvGnSiLU(6, 24, k=3, s=1, p=1, groups=8),
+                nn.Conv2d(24, 48, kernel_size=1),
+            )
+            nn.init.zeros_(self.p1_achrom_proj[-1].weight)
+            nn.init.zeros_(self.p1_achrom_proj[-1].bias)
+            self.p2_achrom_proj = nn.Sequential(
+                _ConvGnSiLU(8, 32, k=3, s=1, p=1, groups=8),
+                _ConvGnSiLU(32, 32, k=3, s=1, p=1, groups=8),
+                nn.Conv2d(32, p2_mid, kernel_size=1),
+            )
+            nn.init.zeros_(self.p2_achrom_proj[-1].weight)
+            nn.init.zeros_(self.p2_achrom_proj[-1].bias)
         self.p2_fuse = nn.Sequential(
             _ConvGnSiLU(p2_mid + 32, p2_mid, k=3, s=1, p=1, groups=8),
             _ConvGnSiLU(p2_mid, p2_mid, k=3, s=1, p=1, groups=8),
@@ -232,6 +254,12 @@ class _DualPassGridShift2DV7(nn.Module):
             if q1.shape[-2:] != (h4, w4):
                 q1 = F.interpolate(q1, size=(h4, w4), mode="bilinear", align_corners=False)
         q1_f = self.q1_proj(q1.to(feat_s4.dtype)) * hg_d
+        if self.use_achrom_thermal:
+            with torch.no_grad():
+                q1_ach = _extract_achrom_1mm_quad_s4(rgb, has_grid, self.span_x_mm, self.span_y_mm, mode="pass1")
+                if q1_ach.shape[-2:] != (h4, w4):
+                    q1_ach = F.interpolate(q1_ach, size=(h4, w4), mode="bilinear", align_corners=False)
+            q1_f = q1_f + self.p1_achrom_proj(q1_ach.to(feat_s4.dtype)) * hg_d
         if ctx_s4.shape[-2:] != (h4, w4):
             ctx_s4 = F.interpolate(ctx_s4, size=(h4, w4), mode="bilinear", align_corners=False)
         c1 = self.p1_ctx(torch.cat([ctx_s4, q1_f], dim=1))
@@ -267,7 +295,9 @@ class _DualPassGridShift2DV7(nn.Module):
             ) * (float(h_in) / self.span_y_mm)
             rgb_al = GridGuidedShift2D._mps_bilinear_warp_2d(rgb.float(), dx_c_rgb, dy_c_rgb)
             rgb_al = hg * rgb_al + (1.0 - hg) * rgb.float()
-            q2 = _extract_quad_v6_s4(rgb_al, has_grid, self.span_x_mm, self.span_y_mm, mode="pass2")
+            q2 = _extract_quad_v6_s4(
+                rgb_al, has_grid, self.span_x_mm, self.span_y_mm, mode="pass2", exact_5mm_p2_quad=self.exact_5mm_p2_quad
+            )
             if q2.shape[-2:] != (h4, w4):
                 q2 = F.interpolate(q2, size=(h4, w4), mode="bilinear", align_corners=False)
             if has_dividers is False:
@@ -282,7 +312,14 @@ class _DualPassGridShift2DV7(nn.Module):
         dx_c_s4_px = dx_coarse_mm.detach() * (float(w4) / self.span_x_mm)
         dy_c_s4_px = dy_coarse_mm.detach().expand(b, 1, h4, w4) * (float(h4) / self.span_y_mm)
         rgb_s4_al = GridGuidedShift2D._mps_bilinear_warp_2d(self.p2_rgb_proj(feat_s4), dx_c_s4_px, dy_c_s4_px)
-        c2 = self.p2_fuse(torch.cat([self.p2_quad_proj(p2_in.to(feat_s4.dtype)), rgb_s4_al], dim=1)) * hg_d
+        p2_q = self.p2_quad_proj(p2_in.to(feat_s4.dtype))
+        if self.use_achrom_thermal:
+            with torch.no_grad():
+                q2_ach = _extract_achrom_1mm_quad_s4(rgb_al, has_grid, self.span_x_mm, self.span_y_mm, mode="pass2")
+                if q2_ach.shape[-2:] != (h4, w4):
+                    q2_ach = F.interpolate(q2_ach, size=(h4, w4), mode="bilinear", align_corners=False)
+            p2_q = p2_q + self.p2_achrom_proj(q2_ach.to(feat_s4.dtype))
+        c2 = self.p2_fuse(torch.cat([p2_q, rgb_s4_al], dim=1)) * hg_d
 
         c2_col = torch.cat([c2.mean(dim=2), c2.amax(dim=2)], dim=1)
         dx_f_col = self.p2_x_col(c2_col).float().unsqueeze(2)
@@ -355,6 +392,8 @@ class ECGParseGridFormerV7(nn.Module):
         shift_init_std: float = 0.012,
         drop_path_rate: float = 0.10,
         use_grad_ckpt: bool = False,
+        use_achrom_thermal: bool = False,
+        exact_5mm_p2_quad: bool = False,
     ) -> None:
         super().__init__()
         self.backbone_name = str(backbone)
@@ -378,6 +417,8 @@ class ECGParseGridFormerV7(nn.Module):
         self.max_dy_mm = float(max_dy_mm)
         self.rx_div_fine = int(rx_div_fine)
         self.use_grad_ckpt = bool(use_grad_ckpt)
+        self.use_achrom_thermal = bool(use_achrom_thermal)
+        self.exact_5mm_p2_quad = bool(exact_5mm_p2_quad)
         self.is_swin = self.backbone_name.startswith("swin_v2_")
 
         self.register_buffer("im_mean", torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32).view(1, 3, 1, 1), persistent=False)
@@ -440,6 +481,15 @@ class ECGParseGridFormerV7(nn.Module):
             _ConvGnSiLU(3, f1, k=3, s=1, p=1, groups=8),
             _ConvGnSiLU(f1, f1, k=3, s=1, p=1, groups=8),
         )
+        if self.use_achrom_thermal:
+            # Cycle 34: Zero-initialized full-res 20 px/mm achromatic 1-mm thermal stream into f1_fine
+            # (co-warped by s4_shift and fed to both f2_fine & fuse_fine_s1; exact 0 at Step 0!)
+            self.achrom_s1_proj = nn.Sequential(
+                _ConvGnSiLU(2, 16, k=3, s=1, p=1, groups=8),
+                nn.Conv2d(16, f1, kernel_size=1),
+            )
+            nn.init.zeros_(self.achrom_s1_proj[-1].weight)
+            nn.init.zeros_(self.achrom_s1_proj[-1].bias)
         self.fine_s2 = nn.Sequential(
             _ConvGnSiLU(f1, f2, k=3, s=2, p=1, groups=8),
             _ConvGnSiLU(f2, f2, k=3, s=1, p=1, groups=8),
@@ -486,6 +536,8 @@ class ECGParseGridFormerV7(nn.Module):
             max_dy_mm=self.max_dy_mm,
             rx_div_fine=self.rx_div_fine,
             shift_init_std=shift_init_std,
+            use_achrom_thermal=self.use_achrom_thermal,
+            exact_5mm_p2_quad=self.exact_5mm_p2_quad,
         )
 
         # Auxiliary zero-bypass 1x1 heatmap gets ONLY [prior, y_coord, ref_div] (forces real s4_shift alignment!)
@@ -569,6 +621,8 @@ class ECGParseGridFormerV7(nn.Module):
             "max_fine_dy_mm": self.max_fine_dy_mm,
             "max_dy_mm": self.max_dy_mm,
             "rx_div_fine": self.rx_div_fine,
+            "use_achrom_thermal": self.use_achrom_thermal,
+            "exact_5mm_p2_quad": self.exact_5mm_p2_quad,
         }
 
     def refine_from_features(
@@ -656,10 +710,18 @@ class ECGParseGridFormerV7(nn.Module):
 
         if use_ckpt and (h_in * w_in >= 250_000):
             f1_fine = _grad_ckpt(self.fine_s1, rgb_fine, use_reentrant=False)
+            if self.use_achrom_thermal:
+                with torch.no_grad():
+                    ach_s1 = _extract_achrom_s1(rgb, has_grid)
+                f1_fine = f1_fine + _grad_ckpt(self.achrom_s1_proj, ach_s1.to(f1_fine.dtype), use_reentrant=False)
             f2_fine = _grad_ckpt(self.fine_s2, f1_fine, use_reentrant=False)
             s4_raw = _grad_ckpt(self.stage4, rgb_norm, use_reentrant=False)
         else:
             f1_fine = self.fine_s1(rgb_fine)
+            if self.use_achrom_thermal:
+                with torch.no_grad():
+                    ach_s1 = _extract_achrom_s1(rgb, has_grid)
+                f1_fine = f1_fine + self.achrom_s1_proj(ach_s1.to(f1_fine.dtype))
             f2_fine = self.fine_s2(f1_fine)
             s4_raw = self.stage4(rgb_norm)
 

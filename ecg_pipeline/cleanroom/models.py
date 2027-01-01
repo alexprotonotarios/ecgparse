@@ -383,6 +383,23 @@ class _ResGnConvBlock(nn.Module):
         return self.act(self.conv2(self.conv1(x)) + self.skip(x))
 
 
+def _persistent_strong_grid_mask(dark: torch.Tensor) -> torch.Tensor:
+    """Flip-symmetric, MPS/CUDA-native mask of crop-spanning strong major gridlines (`dark >= 0.24`).
+
+    Preserves dark/high-contrast 5-mm major gridlines (solid black/gray monochrome grids, deep
+    magenta/red/blue/green digital grids) instead of zeroing them into inverted holes at `dark >= 0.28`
+    or erasing them as ECG ink in quadrature (`0.34 * bg`). Only activates on crops that genuinely
+    contain crop-spanning vertical gridlines (`median_y(max_pool_x(dark, 5)) >= 0.24`), leaving sparse
+    ECG ink and pale-grid scans (`major_dark < 0.24`) untouched.
+    """
+    dv = F.max_pool2d(dark, kernel_size=(1, 5), stride=1, padding=(0, 2))
+    col_med = dv.median(dim=2, keepdim=True).values
+    has_strong = col_med.amax(dim=3, keepdim=True) >= 0.24
+    dh = F.max_pool2d(dark, kernel_size=(3, 1), stride=1, padding=(1, 0))
+    row_med = dh.median(dim=3, keepdim=True).values
+    return has_strong & ((col_med >= 0.24) | (row_med >= 0.24))
+
+
 class InDecoderGridNCCWarp(nn.Module):
     """Zero-saddle Dual-Axis (20 px/mm X + Ink-Inpainted 6.4 px/mm Smooth-Legendre Y) + Black-K Divider NCC Warp (~1.9M params, 100% MIT).
 
@@ -548,7 +565,12 @@ class InDecoderGridNCCWarp(nn.Module):
         lum = 0.299 * r + 0.587 * g + 0.114 * b
         bg_l = F.avg_pool2d(F.avg_pool2d(lum, (21, 1), 1, (10, 0)), (1, 21), 1, (0, 10))
         dark = F.relu(bg_l - lum)
-        dark_grid = dark * (dark < 0.28).float()
+        sg = _persistent_strong_grid_mask(dark)
+        dark_grid = torch.where(
+            (dark >= 0.28) & sg,
+            torch.full_like(dark, 0.27),
+            dark * (dark < 0.28).float(),
+        )
         return torch.cat([pink, blue, green, dark_grid], dim=1)
 
     @staticmethod
@@ -574,9 +596,11 @@ class InDecoderGridNCCWarp(nn.Module):
         bg_l = F.avg_pool2d(F.avg_pool2d(lum, (21, 1), 1, (10, 0)), (1, 21), 1, (0, 10))
         dark = F.relu(bg_l - lum)
         # Colored paper gridlines keep max(R,G,B) near paper brightness, while black ECG ink drops ALL channels.
+        sg = _persistent_strong_grid_mask(dark)
         ink_raw = (
             (F.relu(bg_l - max_c) > torch.maximum(torch.full_like(bg_l, 0.12), 0.14 * bg_l))
             & ((chroma >= 0.06) | (dark > torch.maximum(torch.full_like(bg_l, 0.20), 0.22 * bg_l)))
+            & (~sg)
         ).float()
         ink = F.max_pool2d(ink_raw, kernel_size=5, stride=1, padding=2)
         valid = (1.0 - ink).clamp(0.0, 1.0)
@@ -3578,7 +3602,12 @@ class ECGParseDualCostVolAlignerV7(nn.Module):
         lum = 0.299 * r + 0.587 * g + 0.114 * b
         bg_l = F.avg_pool2d(F.avg_pool2d(lum, (21, 1), 1, (10, 0)), (1, 21), 1, (0, 10))
         dark = F.relu(bg_l - lum)
-        dark_grid = dark * (dark < 0.28).float()
+        sg = _persistent_strong_grid_mask(dark)
+        dark_grid = torch.where(
+            (dark >= 0.28) & sg,
+            torch.full_like(dark, 0.27),
+            dark * (dark < 0.28).float(),
+        )
         return torch.cat([pink, blue, green, dark_grid], dim=1)
 
     @staticmethod
@@ -7334,6 +7363,7 @@ def _extract_quad_v6_s4(
     span_y_mm: float,
     *,
     mode: str = "pass2",
+    exact_5mm_p2_quad: bool = False,
 ) -> torch.Tensor:
     """High-bandwidth, flip-symmetric chrominance-aware non-ink-luminance quadrature at stride 4 (`0.20 mm/col` @ W=1600).
 
@@ -7351,8 +7381,10 @@ def _extract_quad_v6_s4(
     k_bg = _odd_pool_k(33, min(h, w))
     bg = F.avg_pool2d(lum, kernel_size=k_bg, stride=1, padding=k_bg // 2)
     dark = (bg - lum).clamp_min(0.0)
-    # 0.34*bg threshold preserves dark-gray monochrome 5-mm grids while cleanly masking black ECG traces
-    ink_raw = ((dark > torch.maximum(0.34 * bg, torch.full_like(bg, 46.0 / 255.0))) & (chroma < 0.14)).float()
+    # 0.34*bg threshold preserves dark-gray monochrome 5-mm grids while cleanly masking black ECG traces;
+    # exclude persistent crop-spanning solid-black 5-mm gridlines (~sg) so they are never erased as ECG ink!
+    sg = _persistent_strong_grid_mask(dark)
+    ink_raw = ((dark > torch.maximum(0.34 * bg, torch.full_like(bg, 46.0 / 255.0))) & (chroma < 0.14) & (~sg)).float()
     ky_d, kx_d = _odd_pool_k(7, h), _odd_pool_k(11, w)
     ink_dil = F.max_pool2d(ink_raw, kernel_size=(ky_d, kx_d), stride=1, padding=(ky_d // 2, kx_d // 2))
     w_clean = (1.0 - ink_dil).clamp(0.0, 1.0)
@@ -7385,7 +7417,7 @@ def _extract_quad_v6_s4(
         im = F.avg_pool2d(ss4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum - s_mean * (
             F.avg_pool2d(ws4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
         )
-        mag = torch.sqrt((re * re + im * im).clamp_min(1e-10))
+        mag = torch.sqrt((re * re + im * im) + 1e-16)
         conf = (mag / (mag + float(conf_half))).clamp(0.0, 1.0) * (w_sum / (w_sum + 0.08)).clamp(0.0, 1.0)
         phase = (torch.atan2(im, re + 1e-8) / math.pi) * conf
         return phase, conf
@@ -7403,7 +7435,8 @@ def _extract_quad_v6_s4(
         q1x_u, a1x_u = _axis_quad(x_mm, 1.0, (9, 5), conf_half=0.010)
         q1x_s, a1x_s = _axis_quad(x_mm, 1.0, (21, 9), conf_half=0.006)
         q1x_t, a1x_t = _axis_quad(x_mm, 1.0, (65, 7), conf_half=0.0025)
-        q5x_t, a5x_t = _axis_quad(x_mm, 5.0, (65, 13), conf_half=0.0025)
+        # Cycle 36 opt-in fix: exact 1.0-cycle 5.0-mm horizontal window (kx=25 @ 0.20 mm/col) eliminates half-cycle kx=13 (2.6 mm) aliasing.
+        q5x_t, a5x_t = _axis_quad(x_mm, 5.0, (65, 25 if exact_5mm_p2_quad else 13), conf_half=0.0025)
         q1y_s, a1y_s = _axis_quad(y_mm, 1.0, (9, 15), conf_half=0.007)
         q1y_t, a1y_t = _axis_quad(y_mm, 1.0, (13, 31), conf_half=0.003)
         q5y_w, a5y_w = _axis_quad(y_mm, 5.0, (13, 31), conf_half=0.003)
@@ -7413,6 +7446,123 @@ def _extract_quad_v6_s4(
             w4,
         ]
     out = torch.cat(chans, dim=1)
+    return (out * has_grid.float()).to(rgb.dtype)
+
+
+def _extract_achrom_paper_signal(
+    rgb: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Color-unmixed achromatic `1-mm` thermal contrast `bg_v - max(R,G,B)` + chromatic-line-suppressed paper mask.
+
+    Pure chromatic pre-printed grids (pink/red, blue/teal, green, orange/yellow) have near-zero
+    `bg_v - max(R,G,B)` AND elevated local chroma `chroma - bg_c`, so `exp(-12 * relu(chroma - bg_c))`
+    suppresses pre-printed chromatic 5-mm lines by >90% while preserving 100% of achromatic gray
+    1-mm thermal dots (and monochrome grids). Strictly horizontal-flip equivariant and zero-parameter.
+    """
+    _, _, h, w = rgb.shape
+    rf = rgb.float()
+    r, g, bl = rf[:, 0:1], rf[:, 1:2], rf[:, 2:3]
+    val = torch.maximum(torch.maximum(r, g), bl)
+    min_c = torch.minimum(torch.minimum(r, g), bl)
+    chroma = val - min_c
+    k_bg = _odd_pool_k(31, min(h, w))
+    bg_v = F.avg_pool2d(val, kernel_size=k_bg, stride=1, padding=k_bg // 2, count_include_pad=False)
+    bg_c = F.avg_pool2d(chroma, kernel_size=k_bg, stride=1, padding=k_bg // 2, count_include_pad=False)
+    lum = 0.299 * r + 0.587 * g + 0.114 * bl
+    bg_l = F.avg_pool2d(lum, kernel_size=k_bg, stride=1, padding=k_bg // 2, count_include_pad=False)
+    dark_l = (bg_l - lum).clamp_min(0.0)
+    sg = _persistent_strong_grid_mask(dark_l)
+    # Exclude dark ECG ink, text labels, and vertical dividers (7x7 dilated) while keeping solid-black 5-mm grids
+    # and preserving real GE thermal 1-mm gray dots (up to ~35/255) without punching aliasing holes into pink 5-mm lines.
+    ink_raw = ((((bg_v - val) > (70.0 / 255.0)) | (min_c < 0.35 * bg_v)) & (~sg)).float()
+    ky_d, kx_d = _odd_pool_k(7, h), _odd_pool_k(7, w)
+    ink_dil = F.max_pool2d(ink_raw, kernel_size=(ky_d, kx_d), stride=1, padding=(ky_d // 2, kx_d // 2))
+    w_clean = (1.0 - ink_dil).clamp(0.0, 1.0)
+    # Suppress pre-printed chromatic 5-mm lines of ANY hue without hardcoding any phase (45x less 5-mm leakage!)
+    w_ach = w_clean * torch.exp(-18.0 * (chroma - bg_c).clamp_min(0.0))
+    ach = (bg_v - val).clamp(-30.0 / 255.0, 30.0 / 255.0) * w_ach
+    return ach, w_ach
+
+
+def _extract_achrom_1mm_quad_s4(
+    rgb: torch.Tensor,
+    has_grid: torch.Tensor,
+    span_x_mm: float,
+    span_y_mm: float,
+    *,
+    mode: str = "pass2",
+) -> torch.Tensor:
+    """Color-unmixed achromatic 1-mm thermal-dot quadrature at stride 4 (`0.20 mm/col` @ W=1600).
+
+    `pass1`: 6-ch `[q1x_a_t, q1x_a_w, q1y_a_t, a1x_a_t, a1x_a_w, a1y_a_t]`
+    `pass2`: 8-ch `[q1x_a_u, q1x_a_s, q1x_a_t, q1y_a_t, a1x_a_u, a1x_a_s, a1x_a_t, a1y_a_t]`
+    Strictly zero-gated when `has_grid == 0` and exact horizontal-flip equivariant.
+    """
+    _, _, h, w = rgb.shape
+    dev = rgb.device
+    ach, w_ach = _extract_achrom_paper_signal(rgb)
+    eps = 1e-4
+
+    x_mm = ((torch.arange(w, device=dev, dtype=torch.float32) + 0.5) * (float(span_x_mm) / float(w))).view(1, 1, 1, w)
+    y_mm = ((torch.arange(h, device=dev, dtype=torch.float32) + 0.5) * (float(span_y_mm) / float(h))).view(1, 1, h, 1)
+    w4 = F.avg_pool2d(w_ach, kernel_size=4, stride=4)
+    s4 = F.avg_pool2d(ach, kernel_size=4, stride=4)
+    h4, w4_dim = w4.shape[-2:]
+
+    def _axis_quad(coord: torch.Tensor, period_mm: float, win_s4: tuple[int, int], conf_half: float) -> tuple[torch.Tensor, torch.Tensor]:
+        ky = _odd_pool_k(win_s4[0], h4)
+        kx = _odd_pool_k(win_s4[1], w4_dim)
+        py, px = ky // 2, kx // 2
+        ang = (2.0 * math.pi / float(period_mm)) * coord
+        c_ref = torch.cos(ang)
+        s_ref = torch.sin(ang)
+        sc4 = F.avg_pool2d(ach * c_ref, kernel_size=4, stride=4)
+        ss4 = F.avg_pool2d(ach * s_ref, kernel_size=4, stride=4)
+        wc4 = F.avg_pool2d(w_ach * c_ref, kernel_size=4, stride=4)
+        ws4 = F.avg_pool2d(w_ach * s_ref, kernel_size=4, stride=4)
+        w_sum = F.avg_pool2d(w4, kernel_size=(ky, kx), stride=1, padding=(py, px)).clamp_min(eps)
+        s_mean = F.avg_pool2d(s4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        re = F.avg_pool2d(sc4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum - s_mean * (
+            F.avg_pool2d(wc4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        )
+        im = F.avg_pool2d(ss4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum - s_mean * (
+            F.avg_pool2d(ws4, kernel_size=(ky, kx), stride=1, padding=(py, px)) / w_sum
+        )
+        mag = torch.sqrt((re * re + im * im) + 1e-16)
+        conf = (mag / (mag + float(conf_half))).clamp(0.0, 1.0) * (w_sum / (w_sum + 0.08)).clamp(0.0, 1.0)
+        phase = (torch.atan2(im, re + 1e-8) / math.pi) * conf
+        return phase, conf
+
+    if mode == "pass1":
+        q1x_t, a1x_t = _axis_quad(x_mm, 1.0, (65, 9), conf_half=0.0012)
+        q1x_w, a1x_w = _axis_quad(x_mm, 1.0, (65, 25), conf_half=0.0008)
+        q1y_t, a1y_t = _axis_quad(y_mm, 1.0, (13, 31), conf_half=0.0015)
+        chans = [q1x_t, q1x_w, q1y_t, a1x_t, a1x_w, a1y_t]
+    else:
+        q1x_u, a1x_u = _axis_quad(x_mm, 1.0, (9, 5), conf_half=0.0025)
+        q1x_s, a1x_s = _axis_quad(x_mm, 1.0, (21, 9), conf_half=0.0018)
+        q1x_t, a1x_t = _axis_quad(x_mm, 1.0, (65, 7), conf_half=0.0010)
+        q1y_t, a1y_t = _axis_quad(y_mm, 1.0, (13, 31), conf_half=0.0015)
+        chans = [q1x_u, q1x_s, q1x_t, q1y_t, a1x_u, a1x_s, a1x_t, a1y_t]
+    out = torch.cat(chans, dim=1)
+    return (out * has_grid.float()).to(rgb.dtype)
+
+
+def _extract_achrom_s1(
+    rgb: torch.Tensor,
+    has_grid: torch.Tensor,
+) -> torch.Tensor:
+    """Full-res 2-ch `[zscored_achrom_hp, w_ach]` bringing faint 3-gray-level thermal 1-mm dots to full contrast."""
+    _, _, h, w = rgb.shape
+    ach, w_ach = _extract_achrom_paper_signal(rgb)
+    kx = _odd_pool_k(17, w)
+    num = F.avg_pool2d(ach, kernel_size=(1, kx), stride=1, padding=(0, kx // 2))
+    den = F.avg_pool2d(w_ach, kernel_size=(1, kx), stride=1, padding=(0, kx // 2)).clamp_min(1e-3)
+    ach_hp = (ach - (num / den) * w_ach) * w_ach
+    # Per-sample robust RMS normalization (clamped so noise-only sheets don't amplify wildly!)
+    rms = torch.sqrt((ach_hp * ach_hp).mean(dim=(2, 3), keepdim=True).clamp_min((1.2 / 255.0) ** 2))
+    ach_norm = (ach_hp / rms).clamp(-3.5, 3.5)
+    out = torch.cat([ach_norm, w_ach], dim=1)
     return (out * has_grid.float()).to(rgb.dtype)
 
 

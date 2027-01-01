@@ -211,18 +211,26 @@ def _is_red_dominant_grid(rgb: np.ndarray) -> bool:
 def _clean_grid_for_ocr(rgb: np.ndarray, px_mm: float) -> np.ndarray:
     """Color-agnostic grid cancellation for OCR and ink geometry (red, green, olive, blue, B&W, moiré).
 
-    Combines brightest-channel (`max(R,G,B)`) luminance, chroma suppression (colored gridlines have
-    high saturation while black ECG ink is achromatic), local illumination normalization (removing
-    cast shadows and 3D crumple lighting gradients), and strip-wise column/row percentile
-    subtraction (cancelling straight full-span major/minor gridlines while leaving compact text
-    and waveforms intact on pure white paper).
+    Combines brightest-channel (`max(R,G,B)`) chroma suppression on pastel/midtone colored gridlines
+    with luminance-gated preservation of dark colored ink (e.g. navy-blue ECG traces & cal pulses),
+    local illumination normalization (removing cast shadows and 3D crumple lighting gradients), and
+    strip-wise column/row percentile subtraction (cancelling straight full-span major/minor gridlines
+    while leaving compact text and waveforms intact on pure white paper).
     """
     f = rgb.astype(np.float32)
+    lum = 0.299 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.114 * f[:, :, 2]
     v = np.max(f, axis=2)
     chroma = v - np.min(f, axis=2)
     sig = max(16.0, 4.5 * float(px_mm))
-    bg = cv2.GaussianBlur(v, (0, 0), sigmaX=sig, sigmaY=sig)
-    dark = np.clip((bg - v) - 0.65 * chroma, 0.0, 255.0)
+    bg_v = cv2.GaussianBlur(v, (0, 0), sigmaX=sig, sigmaY=sig)
+    bg_l = cv2.GaussianBlur(lum, (0, 0), sigmaX=sig, sigmaY=sig)
+    # Suppress chroma on pastel/midtone colored gridlines (lum > 0.58 * bg_l) while keeping
+    # dark colored traces/labels/cal pulses (e.g. dark navy ink where lum < 0.52 * bg_l).
+    lum_ratio = lum / np.maximum(bg_l, 1.0)
+    chroma_gate = np.clip((lum_ratio - 0.48) / 0.16, 0.0, 1.0)
+    dark_achrom = np.clip((bg_v - v) - 0.65 * chroma, 0.0, 255.0)
+    dark_ink = np.clip((bg_l - lum) * (1.0 - chroma_gate), 0.0, 255.0)
+    dark = np.maximum(dark_achrom, dark_ink)
 
     h, w = dark.shape
     band_h = max(48, h // 4)
@@ -315,8 +323,6 @@ def _collect_ocr_lead_hits(
         right = x_off + (x + bw) * region_w
         top = y_off + max(0.0, (1.0 - y - bh) * region_h)
         bottom = y_off + min(float(region_h), (1.0 - y) * region_h)
-        if top < 0.04 * full_h:
-            continue
         box_w_px = max(0.0, right - left)
         box_h_px = max(0.0, bottom - top)
         # Reject grossly oversized non-label OCR boxes (e.g. entire waveform traces misread as 'I')
@@ -334,6 +340,11 @@ def _collect_ocr_lead_hits(
                 parsed = _normalize_lead_token(txt.split()[0])
             if parsed is not None:
                 lead, inverted = parsed
+                # Ignore stray single-character 'I' strokes in unrectified top-4% header banners,
+                # while preserving genuine multi-character Row-0 lead labels (aVR/aVL/V1..V6/II/III)
+                # that sit near top=0 on tightly-cropped rectified grids.
+                if top < 0.04 * full_h and lead == "I":
+                    continue
                 cx, cy = 0.5 * (left + right), 0.5 * (top + bottom)
                 # Deduplicate overlapping detections from RapidOCR & Vision across passes/tiles
                 dup = False
@@ -1051,9 +1062,14 @@ def detect_universal_layout(
     allow_geometry_fallback: bool = True,
     enable_tiled_ocr: bool | str = True,
     precomputed_hits: list[dict[str, Any]] | None = None,
+    known_px_per_mm: float | None = None,
 ) -> UniversalLayoutDetection:
     """Detect arbitrary ECG layout (3x4+1r, 3x4+3r, 6x2, 12x1, Cabrera) and every lead panel."""
     px_mm_x, px_mm_y = estimate_grid_px_per_mm(rgb)
+    if known_px_per_mm is not None and float(known_px_per_mm) > 1.0:
+        kp = float(known_px_per_mm)
+        if abs(px_mm_x - kp) / kp > 0.05 or abs(px_mm_y - kp) / kp > 0.05:
+            px_mm_x, px_mm_y = kp, kp
     if precomputed_hits is not None:
         hits = precomputed_hits
     elif enable_tiled_ocr is True:
@@ -1285,8 +1301,9 @@ def detect_universal_layout(
 
     expected_col_mm = panel_dur_s * paper_speed_mm_s
     # Keep the sub-pixel-accurate 2D grid FFT scale when it agrees with OCR column spacing;
-    # only fall back to OCR column spacing on gridless paper where FFT disagrees substantially.
-    if C in (2, 4):
+    # only fall back to OCR column spacing on gridless paper where FFT disagrees substantially
+    # (never override a verified rectifier physical scale!).
+    if C in (2, 4) and not (known_px_per_mm is not None and float(known_px_per_mm) > 1.0):
         col_px_mm = col_step_px / expected_col_mm
         if abs(col_px_mm - px_mm_x) / max(px_mm_x, 1e-6) > 0.08 and col_px_mm > 2.0:
             px_mm_x = col_px_mm
@@ -1349,9 +1366,26 @@ def detect_universal_layout(
         for r in range(R)
     ]
 
+    # Detect centered/indented lead labels (e.g. vendors printing I, aVR, V1, V4 ~15-35 mm into
+    # each column): substantial active ECG trace sits continuously to the left of `col_xs[0]`.
+    is_centered_labels = False
+    if col_xs[0] > 18.0 * px_mm_x and row_y_bases_rough:
+        lx_a = max(0, int(round(col_xs[0] - 35.0 * px_mm_x)))
+        lx_b = max(lx_a + 1, int(round(col_xs[0] - 4.0 * px_mm_x)))
+        if lx_b - lx_a >= int(round(8.0 * px_mm_x)):
+            left_row_covs = []
+            for yb in row_y_bases_rough:
+                ya_l = max(0, int(round(yb - 5.5 * px_mm_y)))
+                yb_l = min(rgb.shape[0], int(round(yb + 5.5 * px_mm_y)))
+                if yb_l > ya_l:
+                    left_row_covs.append(float(ink_full[ya_l:yb_l, lx_a:lx_b].any(axis=0).mean()))
+            if len(left_row_covs) >= max(2, R // 2) and float(np.median(left_row_covs)) > 0.35:
+                is_centered_labels = True
+
     x0_col0: float | None = None
     has_verified_sep = False
     sep_by_col: dict[int, float] = {}
+    sep_peak_max = 0.0
     if C == 4 and len(col_xs) >= 4:
         # Look for crisp black vertical separator ticks just left of col 1, 2, 3 label boxes.
         # Use strict dark-ink thresholding AND subtract the inter-row vertical profile so
@@ -1370,8 +1404,9 @@ def detect_universal_layout(
         inter_sep_by_col: dict[int, float] = {}
         margin_top_y1 = max(0, int(round(row_y_bases_rough[0] - 0.55 * row_step_px)))
         margin_top_y0 = max(0, int(round(margin_top_y1 - 8.0 * px_mm_y)))
+        sep_left_mm = 40.0 if is_centered_labels else 3.5
         for c_i in (1, 2, 3):
-            sx_lo = max(0, int(round(col_xs[c_i] - 3.5 * px_mm_x)))
+            sx_lo = max(0, int(round(col_xs[c_i] - sep_left_mm * px_mm_x)))
             sx_hi = min(rgb.shape[1] - 1, int(round(col_xs[c_i] + 2.0 * px_mm_x)))
             if sx_hi > sx_lo + 2:
                 fg_prof = np.zeros(sx_hi - sx_lo, dtype=np.float32)
@@ -1397,7 +1432,8 @@ def detect_universal_layout(
                         inter_sep_by_col[c_i] = float(sx_lo + int(np.argmax(inter_prof)))
                 else:
                     vert_prof = fg_prof
-                if float(vert_prof.max()) > 0.65:  # crisp baseline-local vertical separator ticks across >=2 rows!
+                vp_max = float(vert_prof.max())
+                if vp_max > 0.65:  # crisp baseline-local vertical separator ticks across >=2 rows!
                     pk_i = int(np.argmax(vert_prof))
                     sub_d = 0.0
                     if 0 < pk_i < len(vert_prof) - 1:
@@ -1407,54 +1443,100 @@ def detect_universal_layout(
                             sub_d = float(np.clip(0.5 * (yl - yr) / den, -0.5, 0.5))
                     sep_x = float(sx_lo + pk_i) + sub_d
                     sep_by_col[c_i] = sep_x
+                    sep_peak_max = max(sep_peak_max, vp_max)
         # Anchor horizontal start x0_col0 to detected vertical separator ticks when >=2 columns agree
         # (prevents false separator hits on separator-free sheets while keeping exact FFT panel_w_px!).
         if len(sep_by_col) >= 2:
             offsets = [sep_x - c_i * col_step_use for c_i, sep_x in sep_by_col.items()]
             if float(np.max(offsets) - np.min(offsets)) < 3.5 * px_mm_x:
-                x0_col0 = float(np.median(offsets))
-                has_verified_sep = True
+                cand_x0_sep = float(np.median(offsets))
+                if (not is_centered_labels) or (cand_x0_sep + full_w_px <= float(rgb.shape[1]) + 10.0 * px_mm_x):
+                    x0_col0 = cand_x0_sep
+                    has_verified_sep = True
         if x0_col0 is None and len(inter_sep_by_col) >= 2:
             offsets_i = [sep_x - c_i * col_step_use for c_i, sep_x in inter_sep_by_col.items()]
             if float(np.max(offsets_i) - np.min(offsets_i)) < 3.5 * px_mm_x:
-                x0_col0 = float(np.median(offsets_i))
-                has_verified_sep = True
+                cand_x0_i = float(np.median(offsets_i))
+                if (not is_centered_labels) or (cand_x0_i + full_w_px <= float(rgb.shape[1]) + 10.0 * px_mm_x):
+                    x0_col0 = cand_x0_i
+                    has_verified_sep = True
 
-    # Deterministic calibration-pulse falling-edge anchoring when no verified vertical separators exist
-    # (never touches baseline-separator Emory Dev-40 sheets or pulse-free All-7 sheets!).
+    # Deterministic calibration-pulse falling-edge anchoring:
+    # Run when no verified vertical separators exist, OR when a candidate separator could be a false
+    # simultaneous-QRS hit leaving a full-column calibration pulse + active trace sitting >3.5 mm left!
     cal_p0_meta: dict[str, Any] | None = None
-    if not has_verified_sep:
+    check_cal_override = bool(has_verified_sep and x0_col0 is not None and (is_centered_labels or x0_col0 > 13.0 * px_mm_x or sep_peak_max < 1.85))
+    if (not has_verified_sep) or check_cal_override:
         try:
             from ecg_pipeline.cleanroom.calibration_and_gaps import measure_cleanroom_calibration_pulses
 
+            cal_anchor_x = float(x0_col0) if (check_cal_override and x0_col0 is not None) else float(col_xs[0])
+            cal_search_left = 45.0 if is_centered_labels else (36.0 if check_cal_override else 20.0)
+            cal_max_shift = 45.0 if is_centered_labels else (34.0 if check_cal_override else 18.0)
             cal_p0 = measure_cleanroom_calibration_pulses(
                 rgb,
                 px_per_mm_x=px_mm_x,
                 px_per_mm_y=px_mm_y,
                 row_baselines_px=row_y_bases_rough,
-                col0_x_start_px=col_xs[0],
-                search_left_mm=20.0,
-                search_right_mm=10.0,
+                col0_x_start_px=cal_anchor_x,
+                search_left_mm=cal_search_left,
+                search_right_mm=4.0 if check_cal_override else 10.0,
                 clean_gray=clean_gray_nonred,
             )
             cal_p0_meta = cal_p0
-            if cal_p0["pulseDetectedRows"] >= max(2, R // 2) and cal_p0["pulseRightXpx"] is not None:
+            min_cal_rows = R if check_cal_override else max(2, R // 2)
+            if cal_p0["pulseDetectedRows"] >= min_cal_rows and cal_p0["pulseRightXpx"] is not None:
                 x0_cal = _anchor_x_after_cal_pulse(
                     sep_ink_full, float(cal_p0["pulseRightXpx"]), row_y_bases_rough, px_mm_x, px_mm_y
                 )
                 if (
-                    abs(x0_cal - col_xs[0]) <= 18.0 * px_mm_x
+                    abs(x0_cal - cal_anchor_x) <= cal_max_shift * px_mm_x
                     and 0.0 <= x0_cal <= float(rgb.shape[1]) - 180.0 * px_mm_x
                 ):
-                    x0_col0 = x0_cal
+                    if not check_cal_override:
+                        x0_col0 = x0_cal
+                    elif x0_col0 is not None and (x0_col0 - x0_cal) > 3.5 * px_mm_x:
+                        # Confirm continuous ECG trace spans between x0_cal and the false separator candidate
+                        xa_v = max(0, int(round(x0_cal + 0.5 * px_mm_x)))
+                        xb_v = min(rgb.shape[1], int(round(x0_col0 - 0.5 * px_mm_x)))
+                        if xb_v - xa_v >= int(round(2.5 * px_mm_x)):
+                            gap_covs = [
+                                float(
+                                    ink_full[
+                                        max(0, int(round(yb - 6.0 * px_mm_y))) : min(rgb.shape[0], int(round(yb + 6.0 * px_mm_y))),
+                                        xa_v:xb_v,
+                                    ].any(axis=0).mean()
+                                )
+                                for yb in row_y_bases_rough
+                            ]
+                            if float(np.median(gap_covs)) >= 0.55:
+                                x0_col0 = x0_cal
+                                has_verified_sep = False
         except Exception:
             pass
+
+    if x0_col0 is None and is_centered_labels:
+        # Pulse-free & separator-free centered-label ECG: recover true left trace onset directly
+        lx_scan_hi = min(rgb.shape[1], int(round(col_xs[0])))
+        row_onsets_c: list[float] = []
+        for yb in row_y_bases_rough:
+            ya = max(0, int(round(yb - 5.5 * px_mm_y)))
+            yb2 = min(rgb.shape[0], int(round(yb + 5.5 * px_mm_y)))
+            if yb2 > ya and lx_scan_hi > int(round(10.0 * px_mm_x)):
+                hit_cols = np.flatnonzero(ink_full[ya:yb2, :lx_scan_hi].any(axis=0))
+                if hit_cols.size > 0:
+                    row_onsets_c.append(float(hit_cols[0]))
+        if len(row_onsets_c) >= max(2, R // 2):
+            cand_c = float(np.median(row_onsets_c))
+            if 0.0 <= cand_c <= col_xs[0] - 5.0 * px_mm_x and cand_c + full_w_px <= float(rgb.shape[1]) + 15.0 * px_mm_x:
+                x0_col0 = cand_c
 
     if x0_col0 is None and C == 4 and len(col_xs) >= 4:
         col_anchors = [col_xs[c_i] - 0.8 * px_mm_x - c_i * col_step_use for c_i in (1, 2, 3)]
         if col_anchors:
             x0_col0 = float(np.median(col_anchors))
 
+    used_row_starts_fallback = False
     if x0_col0 is None:
         # Guard against cropped left-edge calibration pulse stems (left stem cropped off at x=0, e.g. scans_48):
         # detect a tall vertical stem across >= R//2 rows sitting immediately left of col_xs[0] so row_starts
@@ -1483,6 +1565,7 @@ def detect_universal_layout(
         if stem_x_crop is not None:
             x0_col0 = _anchor_x_after_cal_pulse(sep_ink_full, stem_x_crop, row_y_bases_rough, px_mm_x, px_mm_y)
         else:
+            used_row_starts_fallback = True
             x_search_lo = max(0, int(round(col_xs[0] - 4.0 * px_mm_x)))
             x_search_hi = min(rgb.shape[1] - 1, int(round(col_xs[0] + 4.0 * px_mm_x)))
             row_starts = []
@@ -1498,8 +1581,50 @@ def detect_universal_layout(
             else:
                 x0_col0 = col_xs[0] - 0.5 * px_mm_x
 
+    # Margin-label guard: when `row_starts` latched onto left-margin lead labels sitting in blank white
+    # space ~2-6 mm before the ECG trace (e.g. pulse-free 6x2/12x1 sheets with labels printed left of t=0),
+    # advance `x0_col0` cleanly past the post-label blank gap onto the true multi-row trace onset!
+    if used_row_starts_fallback and x0_col0 is not None and row_y_bases_rough:
+        xa_m = max(0, int(round(x0_col0 + 0.5 * px_mm_x)))
+        xb_m = min(rgb.shape[1], int(round(x0_col0 + 10.5 * px_mm_x)))
+        if xb_m - xa_m >= int(round(4.0 * px_mm_x)):
+            rad_ym = max(3, int(round(4.5 * px_mm_y)))
+            rh_m = np.zeros(xb_m - xa_m, dtype=np.float32)
+            for yb in row_y_bases_rough:
+                ya = max(0, int(round(yb - rad_ym)))
+                yb2 = min(rgb.shape[0], int(round(yb + rad_ym + 1)))
+                if yb2 > ya:
+                    rh_m += ink_full[ya:yb2, xa_m:xb_m].any(axis=0).astype(np.float32)
+            frac_m = rh_m / float(len(row_y_bases_rough))
+            min_blank_px = max(3, int(round(1.5 * px_mm_x)))
+            min_sust_px = max(4, int(round(2.5 * px_mm_x)))
+            max_gap_start_px = int(round(4.5 * px_mm_x))
+            b_run = 0
+            b_start: int | None = None
+            b_end: int | None = None
+            for ic in range(len(frac_m)):
+                if frac_m[ic] < 0.25:
+                    if b_run == 0:
+                        b_start = ic
+                    b_run += 1
+                else:
+                    if b_run >= min_blank_px and b_start is not None and b_start <= max_gap_start_px:
+                        b_end = ic
+                        break
+                    b_run = 0
+                    b_start = None
+            if b_end is not None:
+                for ic in range(b_end, max(b_end, len(frac_m) - min_sust_px)):
+                    if frac_m[ic] >= 0.50 and float(frac_m[ic : ic + min_sust_px].mean()) >= 0.55:
+                        x0_adv = float(xa_m + ic)
+                        if x0_adv + (C - 1) * col_step_use + panel_w_px <= float(rgb.shape[1]) + 12.0 * px_mm_x:
+                            x0_col0 = x0_adv
+                        break
+
     col_starts = [x0_col0 + c_idx * col_step_use for c_idx in range(C)]
     # For 6x2 layouts, also check for an independent mid-page Col-1 calibration pulse (e.g. screens_99)
+    # and, if Col-1 had neither OCR nor a cal pulse, detect a genuine multi-row blank inter-column gap!
+    has_col1_anchor = bool(C == 2 and col_step_use > panel_w_px + 2.0 * px_mm_x)
     if C == 2:
         try:
             from ecg_pipeline.cleanroom.calibration_and_gaps import measure_cleanroom_calibration_pulses
@@ -1520,8 +1645,47 @@ def detect_universal_layout(
                 )
                 if col_starts[0] + panel_w_px - 2.0 * px_mm_x <= x1_cal <= float(rgb.shape[1]) - 80.0 * px_mm_x:
                     col_starts[1] = x1_cal
+                    has_col1_anchor = True
         except Exception:
             pass
+        if (not has_col1_anchor) and row_y_bases_rough:
+            gx_a = max(0, int(round(col_starts[0] + panel_w_px - 3.0 * px_mm_x)))
+            gx_b = min(rgb.shape[1], int(round(col_starts[0] + panel_w_px + 26.0 * px_mm_x)))
+            if gx_b - gx_a >= int(round(8.0 * px_mm_x)):
+                rad_yg = max(2, int(round(2.0 * px_mm_y)))
+                rh_g = np.zeros(gx_b - gx_a, dtype=np.float32)
+                for yb in row_y_bases_rough:
+                    ya = max(0, int(round(yb - rad_yg)))
+                    yb2 = min(rgb.shape[0], int(round(yb + rad_yg + 1)))
+                    if yb2 > ya:
+                        rh_g += ink_full[ya:yb2, gx_a:gx_b].any(axis=0).astype(np.float32)
+                frac_g = rh_g / float(len(row_y_bases_rough))
+                min_gap_g = max(4, int(round(2.0 * px_mm_x)))
+                min_sust_g = max(6, int(round(3.5 * px_mm_x)))
+                blank_run = 0
+                gap_start_idx: int | None = None
+                gap_end_idx: int | None = None
+                for ic in range(len(frac_g)):
+                    if frac_g[ic] < 0.25:
+                        if blank_run == 0:
+                            gap_start_idx = ic
+                        blank_run += 1
+                    else:
+                        if blank_run >= min_gap_g and gap_start_idx is not None:
+                            # Gap must start near the nominal end of Col 0 (within [-3, +6] mm)
+                            if gap_start_idx <= int(round(9.0 * px_mm_x)):
+                                gap_end_idx = ic
+                                break
+                        blank_run = 0
+                        gap_start_idx = None
+                if gap_end_idx is not None:
+                    for ic in range(gap_end_idx, max(gap_end_idx, len(frac_g) - min_sust_g)):
+                        if frac_g[ic] >= 0.45 and float(frac_g[ic : ic + min_sust_g].mean()) >= 0.50:
+                            x1_gap = float(gx_a + ic)
+                            gap_w_mm = (x1_gap - (col_starts[0] + panel_w_px)) / max(px_mm_x, 1e-6)
+                            if 2.5 <= gap_w_mm <= 24.0 and x1_gap + panel_w_px <= float(rgb.shape[1]) + 12.0 * px_mm_x:
+                                col_starts[1] = x1_gap
+                            break
 
     panels: list[DetectedPanel] = []
     for r_idx in range(R):
@@ -1660,6 +1824,7 @@ def detect_universal_layout_with_orientation(
     work_rgb: np.ndarray,
     *,
     paper_speed_mm_s: float = 25.0,
+    known_px_per_mm: float | None = None,
 ) -> tuple[UniversalLayoutDetection, int]:
     """4-way self-correcting orientation search + zero-duplicate-OCR geometry-first fallback.
 
@@ -1681,6 +1846,10 @@ def detect_universal_layout_with_orientation(
         img_try = work_rgb if k_rot == 0 else np.ascontiguousarray(np.rot90(work_rgb, k=k_rot))
         try:
             px_x, _ = estimate_grid_px_per_mm(img_try)
+            if known_px_per_mm is not None and float(known_px_per_mm) > 1.0:
+                kp = float(known_px_per_mm)
+                if abs(px_x - kp) / kp > 0.05:
+                    px_x = kp
             mode = True if idx_k == 0 else "auto"
             hits_k = _detect_lead_labels_ocr(img_try, px_x, enable_tiled=mode) if mode != True else _detect_lead_labels_ocr(img_try, px_x)
             if idx_k == 0:
@@ -1690,6 +1859,7 @@ def detect_universal_layout_with_orientation(
                 paper_speed_mm_s=paper_speed_mm_s,
                 allow_geometry_fallback=False,
                 precomputed_hits=hits_k,
+                known_px_per_mm=known_px_per_mm,
             )
             m_lbl = int(det_try.metadata.get("matchedGridLabels", 0))
             if det is None or m_lbl > best_m_lbl:
@@ -1709,6 +1879,7 @@ def detect_universal_layout_with_orientation(
             paper_speed_mm_s=paper_speed_mm_s,
             allow_geometry_fallback=True,
             precomputed_hits=primary_hits if primary_hits is not None else [],
+            known_px_per_mm=known_px_per_mm,
         )
         chosen_k = fb_k
 

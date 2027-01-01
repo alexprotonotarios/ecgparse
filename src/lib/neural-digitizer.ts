@@ -75,9 +75,15 @@ function resolveCleanroomWeights(quality: CleanroomQuality = "fast"): ResolvedCl
     return null
   }
 
-  // Primary v0.8.0 pure-MIT (0%-D0) hybrid stack (Cycle 27 GFv7.2), falling back to v0.6.0 GFv7.1 only if v0.8.0 absent:
-  //   Fast Solo (~329 MiB): RectV5 + GridAlignerV10.1 (bilat 2.8/0.08) + GFv7.2 ConvNeXt-Base
-  //   Flagship 2BB (+205 MiB): adds GFv7.2 SwinV2-Base for dual-backbone ensemble & selective-QA
+  // Primary v1.0.0 pure-MIT (0%-D0) hybrid stack (Cycle 28 RectV6 + Cycle 25 V10.1 + Cycle 36 GFv7.4),
+  // falling back to v0.8.0 (RectV5 + GFv7.2) or v0.6.0 (RectV5 + GFv7.1) only if v1.0.0 absent:
+  //   Fast Solo (~414 MiB): RectV6 + GridAlignerV10.1 (bilat 2.8/0.08) + GFv7.4 ConvNeXt-Base
+  //   Flagship 2BB (+205 MiB): adds GFv7.4 SwinV2-Base for dual-backbone ensemble & selective-QA
+  const rectV6Names = [
+    "v3/grid-rectifier-v6-zerod0/ecgparse-grid-rectifier-v6-fp16.pt",
+    "v3/grid-rectifier-v6-zerod0/ecgparse-grid-rectifier-v6-best-fp16.pt",
+    "ecgparse-grid-rectifier-v6-fp16.pt",
+  ]
   const rectV5Names = [
     "v3/grid-rectifier-v5-zerod0/ecgparse-grid-rectifier-v5-fp16.pt",
     "v3/grid-rectifier-v5-zerod0/ecgparse-grid-rectifier-v5-best-fp16.pt",
@@ -96,6 +102,20 @@ function resolveCleanroomWeights(quality: CleanroomQuality = "fast"): ResolvedCl
   ]
   const decoderFamilies = [
     {
+      rectifier: rectV6Names,
+      primary: [
+        "v3/lead-decoder-gridformer-v74-convnext-base-zerod0/ecgparse-gridformer-v74-convnext-base-fp16.pt",
+        "v3/lead-decoder-gridformer-v74-convnext-base-zerod0/ecgparse-gridformer-v7-convnext-base-best-fp16.pt",
+        "ecgparse-gridformer-v74-convnext-base-fp16.pt",
+      ],
+      secondary: [
+        "v3/lead-decoder-gridformer-v74-swinv2-base-zerod0/ecgparse-gridformer-v74-swinv2-base-fp16.pt",
+        "v3/lead-decoder-gridformer-v74-swinv2-base-zerod0/ecgparse-gridformer-v7-swin-v2-b-best-fp16.pt",
+        "ecgparse-gridformer-v74-swinv2-base-fp16.pt",
+      ],
+    },
+    {
+      rectifier: rectV5Names,
       primary: [
         "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/ecgparse-gridformer-v72-convnext-base-fp16.pt",
         "v3/lead-decoder-gridformer-v72-convnext-base-zerod0/ecgparse-gridformer-v7-convnext-base-best-fp16.pt",
@@ -114,6 +134,7 @@ function resolveCleanroomWeights(quality: CleanroomQuality = "fast"): ResolvedCl
       ],
     },
     {
+      rectifier: rectV5Names,
       primary: [
         "v3/lead-decoder-gridformer-v71-convnext-base-zerod0/ecgparse-gridformer-v71-convnext-base-fp16.pt",
         "v3/lead-decoder-gridformer-v71-convnext-base-zerod0/ecgparse-gridformer-v7-convnext-base-best-fp16.pt",
@@ -139,7 +160,7 @@ function resolveCleanroomWeights(quality: CleanroomQuality = "fast"): ResolvedCl
     let dec: string | null = null
     let sec: string | null = null
     for (const r of roots) {
-      if (!rect) rect = firstExisting(r, rectV5Names)
+      if (!rect) rect = firstExisting(r, family.rectifier)
       if (!align) align = firstExisting(r, alignV101Names)
       if (!dec) dec = firstExisting(r, family.primary)
       if (!sec) sec = firstExisting(r, family.secondary)

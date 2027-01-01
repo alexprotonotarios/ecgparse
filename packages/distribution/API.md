@@ -29,9 +29,9 @@ actual resolved compute device (`"mps"` or `"cpu"`), and
 The default `production` mode runs the MIT clean-room 3-stage digitization stack
 (or lossless vector PDF extraction) with corroborated calibration,
 reference-free physics checks, and fail-closed automatic-interpretation refusal
-gating. The `quality` option selects `"fast"` (default: `RectV5 +
-GridAlignerV10.1 + GFv7.2 ConvNeXt-Base`, `~344.7 MB`) or `"flagship"` (opt-in
-dual-backbone ensemble adding `GFv7.2 SwinV2-Base`, `+214.5 MB`, installed via
+gating. The `quality` option selects `"fast"` (default: `RectV6 +
+GridAlignerV10.1 + GFv7.4 ConvNeXt-Base`, `~434.2 MB`) or `"flagship"` (opt-in
+dual-backbone ensemble adding `GFv7.4 SwinV2-Base`, `+214.5 MB`, installed via
 `ecgparse setup --quality flagship`). Requesting `"flagship"` without the
 optional checkpoint installed fails closed with `runtime_unavailable`. The
 returned `ecgparse.quality` records the preset used.

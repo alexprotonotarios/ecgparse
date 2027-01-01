@@ -21,6 +21,7 @@
     "ecg_pipeline/cleanroom/__init__.py",
     "ecg_pipeline/cleanroom/calibration_and_gaps.py",
     "ecg_pipeline/cleanroom/grid_rectifier_v5.py",
+    "ecg_pipeline/cleanroom/grid_rectifier_v6.py",
     "ecg_pipeline/cleanroom/grid_aligner_v9.py",
     "ecg_pipeline/cleanroom/grid_aligner_v10.py",
     "ecg_pipeline/cleanroom/gridformer_v7.py",
